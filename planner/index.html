@@ -1607,13 +1607,6 @@ html[data-device="iphone"] .kb-board, html[data-device="ipad"] .kb-board, html[d
               <input id="ev-end" type="time" aria-label="Fim">
             </div>
             <p id="ev-error" class="ev-error" role="alert" hidden></p>
-            <select id="ev-repeat" aria-label="Repetir">
-              <option value="none">Não repete</option>
-              <option value="daily">Todos os dias</option>
-              <option value="weekdays">Dias úteis (seg a sex)</option>
-              <option value="weekly">Semanal (mesmo dia da semana)</option>
-              <option value="monthly">Mensal (mesmo dia do mês)</option>
-            </select>
             <select id="ev-category" aria-label="Categoria">
               <option value="">Sem categoria</option>
             </select>
@@ -1626,20 +1619,29 @@ html[data-device="iphone"] .kb-board, html[data-device="ipad"] .kb-board, html[d
             <select id="ev-kind" aria-label="Tipo">
               <option value="tarefa">Tarefa</option>
               <option value="reuniao">Reunião (verde na agenda)</option>
+              <option value="prioritaria">Tarefa prioritária</option>
+              <option value="fup">Vai direto para a coluna FUP</option>
             </select>
-            <label class="prio-toggle"><input id="ev-priority" type="checkbox"> Tarefa prioritária</label>
-            <label class="prio-toggle"><input id="ev-fup" type="checkbox"> Fup (vai direto para a coluna Fup)</label>
             <select id="ev-level" aria-label="Nível de prioridade" hidden>
               <option value="urgente">Urgente: importante e urgente, fazer agora</option>
               <option value="importante">Importante: não urgente, agendar</option>
               <option value="normal">Normal: demais tarefas</option>
             </select>
+            <input id="ev-priority" type="checkbox" hidden>
+            <input id="ev-fup" type="checkbox" hidden>
             <p class="matrix">Matriz de priorização (Eisenhower): Urgente = importante e urgente. Importante = importante, sem pressão de prazo. Normal = o resto, que pode ser delegado ou eliminado.</p>
             <div class="subs">
               <div class="subs-head"><b>Subtarefas</b><button type="button" id="sub-add" class="ghost">+ Subtarefa</button></div>
               <div id="sub-list"></div>
             </div>
             <p class="hint">Começa no dia selecionado acima. Marque o checkbox em cada dia em que concluir.</p>
+            <select id="ev-repeat" aria-label="Repetir">
+              <option value="none">Não repete</option>
+              <option value="daily">Todos os dias</option>
+              <option value="weekdays">Dias úteis (seg a sex)</option>
+              <option value="weekly">Semanal (mesmo dia da semana)</option>
+              <option value="monthly">Mensal (mesmo dia do mês)</option>
+            </select>
             <button id="ev-submit" class="primary" type="submit">Adicionar tarefa</button>
             <button id="ev-cancel" type="button" hidden>Cancelar edição</button>
           </form>
@@ -2513,15 +2515,14 @@ html[data-device="iphone"] .kb-board, html[data-device="ipad"] .kb-board, html[d
     $("ev-start").value = ev.start_time.slice(0, 5);
     $("ev-end").value = ev.end_time ? ev.end_time.slice(0, 5) : "";
     $("ev-repeat").value = ev.repeat_rule;
-    $("ev-kind").value = ev.kind || "tarefa";
+    const fupOn = !!(startOnCurrent(ev) && timers[ev.id] && timers[ev.id].fup);
+    $("ev-kind").value = ev.kind === "reuniao" ? "reuniao" : fupOn ? "fup" : ev.is_priority ? "prioritaria" : "tarefa";
     $("ev-category").value = ev.category_id || "";
     renderSubSelect();
     $("ev-subcategory").value = ev.subcategory_id || "";
     $("ev-project").value = ev.project_id || "";
-    $("ev-priority").checked = !!ev.is_priority;
     $("ev-level").value = ev.priority_level || "normal";
-    $("ev-level").hidden = !ev.is_priority;
-    $("ev-fup").checked = !!(startOnCurrent(ev) && timers[ev.id] && timers[ev.id].fup);
+    syncKindFields();
     $("sub-list").textContent = "";
     subsOf(ev).forEach((sub) => addSubRow(sub));
     $("ev-submit").textContent = "Salvar alterações";
@@ -2534,10 +2535,19 @@ html[data-device="iphone"] .kb-board, html[data-device="ipad"] .kb-board, html[d
     editingId = null;
     $("sub-list").querySelectorAll(".sub-row").forEach((r) => { r.dataset.child = ""; r.dataset.done = ""; });
     $("ev-title").value = ev.title + " (cópia)";
-    $("ev-fup").checked = false;
+    if ($("ev-kind").value === "fup") $("ev-kind").value = "tarefa";
+    syncKindFields();
     $("ev-submit").textContent = "Adicionar tarefa";
     openModal("modal-tarefa", "Replicar tarefa");
   }
+  // O combo Tipo define prioridade e FUP (os checkboxes ocultos seguem o combo)
+  function syncKindFields() {
+    const v = $("ev-kind").value;
+    $("ev-priority").checked = v === "prioritaria";
+    $("ev-fup").checked = v === "fup";
+    $("ev-level").hidden = v !== "prioritaria";
+  }
+  $("ev-kind").addEventListener("change", syncKindFields);
   function resetForm() {
     editingId = null;
     $("event-form").reset();
@@ -2592,9 +2602,10 @@ html[data-device="iphone"] .kb-board, html[data-device="ipad"] .kb-board, html[d
     const start = $("ev-start").value;
     const end = $("ev-end").value;
     const repeat = $("ev-repeat").value;
+    syncKindFields();
     const isPrio = $("ev-priority").checked;
     const level = $("ev-level").value;
-    const kind = $("ev-kind").value;
+    const kind = $("ev-kind").value === "reuniao" ? "reuniao" : "tarefa";
     const fupChk = $("ev-fup").checked;
     const startDate = $("ev-startdate").value || todayStr();
     const endDate = $("ev-enddate").value || null;
@@ -2801,7 +2812,6 @@ html[data-device="iphone"] .kb-board, html[data-device="ipad"] .kb-board, html[d
     $("cats-screen").hidden = true;
     appEl.hidden = false;
   });
-  $("ev-priority").addEventListener("change", () => { $("ev-level").hidden = !$("ev-priority").checked; });
 
   // Hora inicial sugerida em um novo compromisso: a hora cheia atual (minutos 00)
   function nowHour() {
