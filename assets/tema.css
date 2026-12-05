@@ -209,7 +209,7 @@ input[type="email"], input[type="text"], input[type="date"], input[type="time"],
 .hevent.lvl-urgente { background: var(--soft-red); border-left-color: #c2410c; }
 .hevent.lvl-importante { background: var(--soft-yellow); }
 .hevent.lvl-normal { background: var(--soft-blue); }
-.hevent.reuniao { background: color-mix(in srgb, #2f8f5b 22%, var(--paper)); border-left-color: #2f8f5b; }
+.hevent.reuniao { background: color-mix(in srgb, #ff6a13 22%, var(--paper)); border-left-color: #ff6a13; }
 .card {
   background: var(--paper);
   border: 1px solid var(--line);
