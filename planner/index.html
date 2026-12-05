@@ -162,7 +162,7 @@
         </section>
       </div>
     </div>
-    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-05-1937</span></footer>
+    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-05-1943</span></footer>
   </section>
 
   <section id="cats-screen" hidden>
@@ -210,7 +210,7 @@
     <div class="modal-head"><h2 id="modal-import-title">Importar reuniões</h2><button type="button" class="modal-close" data-close="modal-import" aria-label="Fechar">×</button></div>
     <p class="hint" id="imp-info"></p>
     <div id="imp-list" class="imp-list"></div>
-    <div class="modal-actions"><button type="button" class="ghost" id="imp-all">Marcar todas</button><button type="button" class="ghost" data-close="modal-import">Cancelar</button><button type="button" class="primary" id="imp-create">Criar tarefas</button></div>
+    <div class="modal-actions"><button type="button" class="ghost" id="imp-all">Marcar todas</button><button type="button" class="ghost" data-close="modal-import">Cancelar</button><button type="button" class="ghost" id="imp-decline">Declinar selecionadas</button><button type="button" class="primary" id="imp-create">Criar tarefas</button></div>
   </div>
 </div>
 <div id="modal-tarefa" class="modal" hidden>
@@ -1706,10 +1706,10 @@
     if (!sub) throw new Error("subcategoria");
     return sub;
   }
-  $("imp-create").addEventListener("click", async () => {
+  async function importPicked(prefix, btnId) {
     const picked = [...document.querySelectorAll("#imp-list input[type=checkbox]:checked")].map((c) => impState.items[Number(c.dataset.idx)]);
     if (!picked.length) { setStatus("Marque ao menos uma reunião"); return; }
-    const btn = $("imp-create");
+    const btn = $(btnId);
     btn.disabled = true;
     try {
       const { data: userData } = await sb.auth.getUser();
@@ -1717,7 +1717,7 @@
       const sub = await ensureSubcategory(cat, "Reunião");
       const rows = picked.map((r) => ({
         user_id: userData.user.id,
-        title: r.titulo,
+        title: (prefix || "") + r.titulo,
         start_time: r.inicio || null,
         end_time: r.fim || null,
         repeat_rule: "none",
@@ -1734,13 +1734,15 @@
       closeModal("modal-import");
       changeDay(picked[0].data);
       await loadEvents();
-      setStatus(rows.length + (rows.length === 1 ? " reunião importada" : " reuniões importadas") + " em " + brDate(picked[0].data) + ".");
+      setStatus(rows.length + (rows.length === 1 ? (prefix ? " reunião declinada registrada" : " reunião importada") : (prefix ? " reuniões declinadas registradas" : " reuniões importadas")) + " em " + brDate(picked[0].data) + ".");
     } catch (err) {
-      setStatus("Não foi possível importar as reuniões");
+      setStatus("Não foi possível registrar as reuniões");
     } finally {
       btn.disabled = false;
     }
-  });
+  }
+  $("imp-create").addEventListener("click", () => importPicked("", "imp-create"));
+  $("imp-decline").addEventListener("click", () => importPicked("Declinar: ", "imp-decline"));
 
   document.querySelectorAll("[data-close]").forEach((b) => {
     b.addEventListener("click", () => {
