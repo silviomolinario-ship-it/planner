@@ -1445,22 +1445,13 @@ html[data-device="iphone"] .kb-board, html[data-device="ipad"] .kb-board, html[d
 .panel-menu > .submenu button { min-height: 38px; }
 .panel-menu > .submenu button[aria-pressed="true"] { box-shadow: 0 0 0 2px rgba(125,211,252,.55); }
 @media (hover: hover) and (pointer: fine) {
-  html:not([data-device="iphone"]):not([data-device="ipad"]):not([data-device="mac"]) .panel-menu > .submenu {
+  .panel-menu > .submenu {
     position: absolute; z-index: 80; width: max-content; max-width: min(560px, 92vw);
     padding: 10px; border-radius: 16px; border: 1px solid rgba(255,255,255,.16);
     background: linear-gradient(180deg, rgba(30,38,76,.97), rgba(18,24,52,.97));
     box-shadow: 0 22px 46px rgba(0,0,0,.45);
   }
 }
-/* Barra inferior (iPhone, iPad, Mac): o submenu abre dentro da própria barra, para cima */
-html[data-device="iphone"] .panel-menu > .submenu.open,
-html[data-device="ipad"] .panel-menu > .submenu.open,
-html[data-device="mac"] .panel-menu > .submenu.open { flex-basis: 100%; order: 99; }
-html[data-device="iphone"] .panel-menu.panel-menu,
-html[data-device="ipad"] .panel-menu.panel-menu,
-html[data-device="mac"] .panel-menu.panel-menu { flex-wrap: wrap; overflow: visible; }
 @media (hover: none), (pointer: coarse) {
   .panel-menu > .submenu.open { flex-basis: 100%; order: 99; }
 }
-/* Itens do menu com a mesma altura (Financeiro e os grupos) */
-.panel-menu > a.menu-link, .panel-menu > .menu-top { height: 40px; min-height: 40px; box-sizing: border-box; }
