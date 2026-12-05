@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Projetos</title>
+<script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
 <style>
 :root {
@@ -104,6 +105,8 @@ dialog::backdrop { background: rgba(20,30,60,.35); }
 .dlg-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); }
 .dlg-foot .danger { margin-right: auto; color: var(--late); }
 .err { color: var(--late); font-size: 13px; margin: 0; }
+html.embedded .back { display: none; }
+html.embedded body { padding: 8px; }
 </style>
 </head>
 <body>
