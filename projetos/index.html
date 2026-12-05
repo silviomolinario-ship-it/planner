@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Projetos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+:root {
+  --ink: #1b2236; --muted: #55607a; --accent: #3b6cf6; --accent-soft: rgba(59,108,246,.14);
+  --line: rgba(20,30,60,.12); --card: rgba(255,255,255,.9); --shadow: 0 14px 30px rgba(30,40,90,.12);
+  --done: #15966a; --late: #e0573f; --sum: #1b2236; --dw: 26px; --left: 600px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { min-height: 100%; }
+body {
+  margin: 0; color: var(--ink); font-family: Manrope, system-ui, -apple-system, sans-serif; font-size: 15px;
+  padding: 16px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: radial-gradient(860px 560px at 90% 110%, rgba(255,190,140,.45), transparent 66%),
+    radial-gradient(760px 520px at -6% -10%, rgba(120,160,255,.45), transparent 62%),
+    linear-gradient(180deg, #eef3ff 0%, #f7eefb 100%);
+  background-attachment: fixed;
+}
+a { color: inherit; }
+.top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.top h1 { font-size: 22px; margin: 0; }
+.top .left { display: flex; align-items: center; gap: 12px; }
+.back { color: var(--muted); text-decoration: none; font-weight: 700; font-size: 14px; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.status { color: var(--muted); font-size: 13px; min-height: 18px; margin: 0 0 10px; }
+.status.err { color: var(--late); }
+button {
+  font: inherit; font-weight: 700; min-height: 40px; padding: 8px 14px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.92); color: var(--ink);
+  box-shadow: 0 2px 6px rgba(30,40,90,.06);
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.icon { min-height: 32px; min-width: 32px; padding: 4px 8px; font-size: 14px; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+select, input {
+  font: inherit; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px;
+  background: #fff; color: var(--ink);
+}
+input[type=number] { width: 90px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+.empty { padding: 40px 20px; text-align: center; color: var(--muted); }
+
+/* Grade: lista à esquerda e Gantt à direita, linhas com a mesma altura */
+.wrap { overflow: auto; max-height: 72vh; -webkit-overflow-scrolling: touch; }
+.grid { display: block; min-width: 100%; }
+.row { display: grid; grid-template-columns: var(--left) calc(var(--days) * var(--dw)); height: 36px; }
+.row.head { position: sticky; top: 0; z-index: 4; height: auto; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line); }
+.row.sumrow .lcell .name { font-weight: 800; }
+.lcell {
+  position: sticky; left: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 0 10px;
+  background: #fff; border-bottom: 1px solid var(--line); font-size: 13px; overflow: hidden;
+}
+.row.head .lcell { font-size: 12px; color: var(--muted); font-weight: 700; padding: 8px 10px; background: rgba(255,255,255,.98); }
+.c-wbs { width: 52px; flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+.c-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
+.c-name .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.c-name .label:hover { color: var(--accent); }
+.c-start { width: 86px; flex: none; font-variant-numeric: tabular-nums; }
+.c-dur { width: 58px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.c-pct { width: 48px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.c-act { width: 96px; flex: none; display: flex; gap: 4px; justify-content: flex-end; }
+.toggle { border: none; background: none; padding: 0; min-height: 0; width: 18px; box-shadow: none; color: var(--muted); }
+.rcell {
+  position: relative; border-bottom: 1px solid var(--line);
+  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
+  background-size: var(--dw) 100%;
+}
+.row.head .rcell { display: grid; grid-template-columns: repeat(var(--days), var(--dw)); background-image: none; padding: 0; }
+.dayh { text-align: center; font-size: 11px; color: var(--muted); padding: 6px 0 4px; border-left: 1px solid var(--line); line-height: 1.1; }
+.dayh b { display: block; font-size: 12px; color: var(--ink); }
+.dayh.we { background: rgba(20,30,60,.04); }
+.dayh.today { color: var(--late); }
+.dayh .mon { display: block; font-size: 10px; color: var(--accent); font-weight: 800; text-transform: lowercase; }
+.rcell.we { background-color: rgba(20,30,60,.035); }
+.bar-t {
+  position: absolute; top: 8px; height: 20px; border-radius: 7px; background: var(--accent);
+  box-shadow: 0 2px 6px rgba(59,108,246,.25); overflow: hidden; min-width: 6px; cursor: pointer;
+}
+.bar-t .fill { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255,255,255,.35); }
+.bar-t.sum { top: 14px; height: 8px; border-radius: 3px; background: var(--sum); box-shadow: none; }
+.bar-t.done { background: var(--done); }
+.bar-t.sum.done { background: var(--done); }
+.bar-t.ms { width: 14px; height: 14px; border-radius: 3px; top: 11px; transform: translateX(-7px) rotate(45deg); background: var(--accent); min-width: 0; box-shadow: none; }
+.today-line { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--late); opacity: .7; pointer-events: none; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -2px; margin-right: 5px; }
+
+/* Diálogo de atividade */
+dialog { border: none; border-radius: 18px; padding: 0; width: min(520px, calc(100vw - 24px)); box-shadow: 0 24px 60px rgba(20,30,60,.3); background: #fff; color: var(--ink); }
+dialog::backdrop { background: rgba(20,30,60,.35); }
+.dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+.dlg-head h2 { font-size: 17px; margin: 0; }
+.dlg-body { padding: 16px 18px; display: grid; gap: 12px; }
+.dlg-body label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 700; }
+.dlg-body .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dlg-body .hint { font-size: 12px; color: var(--muted); margin: 0; font-weight: 400; }
+.dlg-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); }
+.dlg-foot .danger { margin-right: auto; color: var(--late); }
+.err { color: var(--late); font-size: 13px; margin: 0; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="left">
+    <a class="back" href="../">← Início</a>
+    <h1>Projetos</h1>
+  </div>
+  <div class="bar">
+    <select id="prj-select" aria-label="Projeto"></select>
+    <button id="prj-new" type="button">Novo projeto</button>
+    <button id="act-new" class="primary" type="button">+ Atividade</button>
+    <button id="refresh" type="button" title="Atualizar com o Planner">Atualizar</button>
+  </div>
+</header>
+<p id="status" class="status" role="status"></p>
+
+<section id="login-box" class="card empty" hidden>
+  Entre primeiro no <a href="../planner/">Planner</a>. O login é compartilhado com esta página.
+</section>
+
+<section id="main" class="card" hidden>
+  <div class="wrap">
+    <div id="grid" class="grid"></div>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--accent)"></i>Atividade</span>
+    <span><i style="background:var(--sum)"></i>Fase (resumo)</span>
+    <span><i style="background:var(--done)"></i>Concluída (também concluída no Planner)</span>
+    <span><i style="background:var(--late)"></i>Hoje</span>
+  </div>
+</section>
+
+<dialog id="dlg-prj">
+  <form id="form-prj" method="dialog">
+    <div class="dlg-head"><h2>Novo projeto</h2><button type="button" class="icon" data-close="dlg-prj" aria-label="Fechar">×</button></div>
+    <div class="dlg-body">
+      <label>Nome do projeto<input id="prj-name" required placeholder="Ex.: Migração do sistema X"></label>
+      <label>Início<input id="prj-start" type="date" required></label>
+      <p id="prj-err" class="err" hidden></p>
+    </div>
+    <div class="dlg-foot"><button type="button" data-close="dlg-prj">Cancelar</button><button class="primary" type="submit">Criar projeto</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-act">
+  <form id="form-act" method="dialog">
+    <div class="dlg-head"><h2 id="act-title">Atividade</h2><button type="button" class="icon" data-close="dlg-act" aria-label="Fechar">×</button></div>
+    <div class="dlg-body">
+      <label>Nome<input id="act-name" required placeholder="Ex.: Levantar requisitos"></label>
+      <div class="pair">
+        <label>Início<input id="act-start" type="date" required></label>
+        <label>Duração (dias)<input id="act-dur" type="number" min="0" step="1" required>
+          <span class="hint">0 = marco</span></label>
+      </div>
+      <div class="pair">
+        <label>Dentro de<select id="act-parent"></select></label>
+        <label>Depende de (predecessora)<select id="act-pred"></select></label>
+      </div>
+      <label>% concluído<input id="act-prog" type="number" min="0" max="100" step="5" value="0"></label>
+      <p class="hint">A data de término é calculada. Se a predecessora terminar depois, esta atividade começa no dia seguinte a ela. Data alterada no Planner atualiza aqui.</p>
+      <p id="act-err" class="err" hidden></p>
+    </div>
+    <div class="dlg-foot">
+      <button id="act-del" class="danger" type="button">Excluir</button>
+      <button type="button" data-close="dlg-act">Cancelar</button>
+      <button class="primary" type="submit">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  const SUPABASE_URL = "https://llfthqksekwgxczihpdh.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_Fs2Rdx-h_kuMW-fUnZRj2g_d5It1BgM";
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const $ = (id) => document.getElementById(id);
+  const DAY = 864e5;
+  const WEEK = ["D", "S", "T", "Q", "Q", "S", "S"];
+  const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+
+  let user = null;
+  let projects = [];
+  let pid = null;
+  let acts = [];           // atividades do projeto selecionado
+  const collapsed = new Set();
+  let editingId = null;
+
+  // ---------- datas (em dias inteiros, sem fuso) ----------
+  const pad = (n) => String(n).padStart(2, "0");
+  const toN = (s) => Math.round(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / DAY);
+  const toS = (n) => new Date(n * DAY).toISOString().slice(0, 10);
+  const localToday = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
+  const fmt = (s) => s ? s.slice(8, 10) + "/" + s.slice(5, 7) : "";
+  const isWeekend = (n) => { const w = new Date(n * DAY).getUTCDay(); return w === 0 || w === 6; };
+
+  function setStatus(msg, isErr) {
+    const el = $("status");
+    el.textContent = msg || "";
+    el.classList.toggle("err", !!isErr);
+  }
+
+  // ---------- modelo e agenda ----------
+  const isLeaf = (a, list) => !list.some((b) => b.parent_id === a.id);
+  const childrenOf = (id, list) => list.filter((a) => a.parent_id === id).sort((x, y) => x.position - y.position);
+
+  function isDescendant(candidateId, ofId, list) {
+    let cur = list.find((a) => a.id === candidateId);
+    while (cur) {
+      if (cur.parent_id === ofId) return true;
+      cur = cur.parent_id ? list.find((a) => a.id === cur.parent_id) : null;
+    }
+    return false;
+  }
+
+  // Calcula início/término: dependência (término-início) e resumo das fases
+  function recalc(list) {
+    const byId = new Map(list.map((a) => [a.id, a]));
+    list.forEach((a) => { a.sn = a.start_date ? toN(a.start_date) : toN(localToday()); });
+    for (let pass = 0; pass < 100; pass++) {
+      let changed = false;
+      for (const a of list) {
+        if (!isLeaf(a, list)) continue;
+        let s = a.sn;
+        const p = a.predecessor_id ? byId.get(a.predecessor_id) : null;
+        if (p && p.en != null && p.en + 1 > s) s = p.en + 1;
+        const e = a.duration_days > 0 ? s + a.duration_days - 1 : s;
+        if (s !== a.sn || e !== a.en) { a.sn = s; a.en = e; changed = true; }
+      }
+      if (!changed) break;
+    }
+    const rollup = (a) => {
+      const kids = childrenOf(a.id, list);
+      if (!kids.length) {
+        a.en = a.en != null ? a.en : a.sn;
+        return;
+      }
+      kids.forEach(rollup);
+      a.sn = Math.min(...kids.map((k) => k.sn));
+      a.en = Math.max(...kids.map((k) => k.en));
+      const w = kids.reduce((t, k) => t + Math.max(k.duration_days, 1), 0);
+      a.progress = Math.round(kids.reduce((t, k) => t + (k.progress || 0) * Math.max(k.duration_days, 1), 0) / (w || 1));
+    };
+    list.filter((a) => !a.parent_id || !byId.has(a.parent_id)).forEach(rollup);
+    list.forEach((a) => {
+      if (!isLeaf(a, list)) a.duration_days = a.en - a.sn + 1;
+      a.start_date = toS(a.sn);
+      a.end_date = toS(a.en);
+    });
+  }
+
+  // Numeração EDT: 1, 1.1, 1.1.1 ...
+  function wbsCodes(list) {
+    const codes = new Map();
+    const walk = (parentId, prefix, level) => {
+      childrenOf(parentId, list).forEach((a, i) => {
+        const code = prefix ? prefix + "." + (i + 1) : String(i + 1);
+        codes.set(a.id, { code, level });
+        walk(a.id, code, level + 1);
+      });
+    };
+    walk(null, "", 0);
+    return codes;
+  }
+
+  // Lista achatada na ordem da EDT, respeitando as fases recolhidas
+  function flatten(list) {
+    const out = [];
+    const walk = (parentId) => childrenOf(parentId, list).forEach((a) => {
+      out.push(a);
+      if (!collapsed.has(a.id)) walk(a.id);
+    });
+    walk(null);
+    return out;
+  }
+
+  // ---------- leitura e gravação ----------
+  async function loadProjects() {
+    const { data, error } = await sb.from("prj_projects").select("*").order("created_at", { ascending: true });
+    if (error) throw error;
+    projects = data || [];
+    const sel = $("prj-select");
+    sel.textContent = "";
+    projects.forEach((p) => {
+      const o = document.createElement("option");
+      o.value = p.id;
+      o.textContent = p.name;
+      sel.appendChild(o);
+    });
+    if (!projects.length) { pid = null; return; }
+    if (!projects.some((p) => p.id === pid)) pid = projects[0].id;
+    sel.value = pid;
+  }
+
+  async function loadActivities() {
+    if (!pid) { acts = []; return; }
+    const { data, error } = await sb.from("prj_activities").select("*").eq("project_id", pid).order("position", { ascending: true });
+    if (error) throw error;
+    acts = (data || []).map((a) => Object.assign({}, a));
+  }
+
+  // Planner -> Projeto: data trocada no Planner e tarefas concluídas no Planner
+  async function pullFromPlanner() {
+    const linked = acts.filter((a) => a.planner_event_id);
+    if (!linked.length) return;
+    const { data: evs, error: e1 } = await sb.from("planner_events").select("id,starts_on,title").in("id", linked.map((a) => a.planner_event_id));
+    if (e1) throw e1;
+    const byEv = new Map((evs || []).map((e) => [e.id, e]));
+    const { data: days, error: e2 } = await sb.from("planner_days").select("day,data");
+    if (e2) throw e2;
+    const done = new Set();
+    (days || []).forEach((d) => {
+      const de = (d.data && d.data.doneEvents) || {};
+      Object.keys(de).forEach((k) => { if (de[k]) done.add(k); });
+    });
+    for (const a of linked) {
+      const ev = byEv.get(a.planner_event_id);
+      if (!ev) continue;
+      a.plan_start = ev.starts_on;
+      a.plan_title = ev.title;
+      if (ev.starts_on && ev.starts_on !== a.start_date) a.start_date = ev.starts_on;
+      if (done.has(a.planner_event_id)) a.progress = 100;
+    }
+  }
+
+  // Projeto -> Planner: cria ou atualiza uma tarefa por atividade (folhas), na data da atividade
+  async function pushToPlanner() {
+    const { data: userData } = await sb.auth.getUser();
+    const uid = userData && userData.user ? userData.user.id : user.id;
+    for (const a of acts) {
+      if (!isLeaf(a, acts) || !a.start_date) continue;
+      if (a.planner_event_id) {
+        if (a.plan_start === a.start_date && a.plan_title === a.name) continue;
+        const { error } = await sb.from("planner_events").update({ title: a.name, starts_on: a.start_date, ends_on: a.start_date }).eq("id", a.planner_event_id);
+        if (error) throw error;
+        a.plan_start = a.start_date;
+        a.plan_title = a.name;
+      } else {
+        const { data, error } = await sb.from("planner_events").insert({
+          user_id: uid, title: a.name, start_time: "09:00", end_time: null, repeat_rule: "none",
+          starts_on: a.start_date, ends_on: a.start_date, kind: "tarefa", category_id: null,
+          subcategory_id: null, is_priority: false, priority_level: null, activity_id: a.id
+        }).select("id").single();
+        if (error) throw error;
+        a.planner_event_id = data.id;
+        a.plan_start = a.start_date;
+        a.plan_title = a.name;
+      }
+    }
+  }
+
+  async function saveActivities() {
+    const { data: userData } = await sb.auth.getUser();
+    const uid = userData && userData.user ? userData.user.id : user.id;
+    const rows = acts.map((a) => ({
+      id: a.id, project_id: pid, user_id: uid, parent_id: a.parent_id || null, position: a.position,
+      name: a.name, start_date: a.start_date, end_date: a.end_date, duration_days: a.duration_days,
+      progress: a.progress || 0, predecessor_id: a.predecessor_id || null, planner_event_id: a.planner_event_id || null
+    }));
+    if (!rows.length) return;
+    const { error } = await sb.from("prj_activities").upsert(rows, { onConflict: "id" });
+    if (error) throw error;
+  }
+
+  // Sincronização completa: lê o Planner, recalcula, grava e volta a escrever no Planner
+  async function refresh(message) {
+    try {
+      setStatus("Sincronizando…");
+      await loadProjects();
+      await loadActivities();
+      if (!pid) { render(); setStatus("Crie o primeiro projeto."); return; }
+      await pullFromPlanner();
+      recalc(acts);
+      await pushToPlanner();
+      recalc(acts);
+      await saveActivities();
+      render();
+      setStatus(message || "Sincronizado");
+    } catch (err) {
+      console.error(err);
+      setStatus("Não foi possível sincronizar: " + (err.message || "erro de conexão"), true);
+    }
+  }
+
+  // ---------- desenho ----------
+  function render() {
+    const grid = $("grid");
+    grid.textContent = "";
+    $("main").hidden = !pid;
+    if (!pid) return;
+    const list = acts;
+    if (!list.length) {
+      const e = document.createElement("div");
+      e.className = "empty";
+      e.textContent = "Nenhuma atividade ainda. Clique em “+ Atividade” para começar.";
+      grid.appendChild(e);
+      return;
+    }
+    const codes = wbsCodes(list);
+    const rows = flatten(list);
+    const minN = Math.min(...list.map((a) => a.sn)) - 2;
+    const maxN = Math.max(...list.map((a) => a.en)) + 7;
+    const days = Math.max(30, maxN - minN + 1);
+    const todayN = toN(localToday());
+    grid.style.setProperty("--days", days);
+    grid.style.setProperty("--dw", "26px");
+    grid.style.setProperty("--left", "600px");
+
+    // Cabeçalho
+    const head = document.createElement("div");
+    head.className = "row head";
+    head.innerHTML = '<div class="lcell"><span class="c-wbs">EDT</span><span class="c-name">Atividade</span><span class="c-start">Início</span><span class="c-dur">Duração</span><span class="c-pct">%</span><span class="c-act"></span></div>';
+    const hr = document.createElement("div");
+    hr.className = "rcell";
+    hr.style.gridTemplateColumns = "repeat(" + days + ", 26px)";
+    for (let i = 0; i < days; i++) {
+      const n = minN + i;
+      const d = new Date(n * DAY);
+      const cell = document.createElement("div");
+      cell.className = "dayh" + (isWeekend(n) ? " we" : "") + (n === todayN ? " today" : "");
+      cell.innerHTML = (d.getUTCDate() === 1 || i === 0 ? '<span class="mon">' + MONTHS[d.getUTCMonth()] + "</span>" : "") +
+        "<b>" + pad(d.getUTCDate()) + "</b>" + WEEK[d.getUTCDay()];
+      hr.appendChild(cell);
+    }
+    head.appendChild(hr);
+    grid.appendChild(head);
+
+    // Linhas
+    rows.forEach((a) => {
+      const info = codes.get(a.id) || { code: "", level: 0 };
+      const leaf = isLeaf(a, list);
+      const row = document.createElement("div");
+      row.className = "row" + (leaf ? "" : " sumrow");
+
+      const l = document.createElement("div");
+      l.className = "lcell";
+      const kids = !leaf;
+      const pct = a.progress || 0;
+      l.innerHTML =
+        '<span class="c-wbs">' + info.code + "</span>" +
+        '<span class="c-name" style="padding-left:' + info.level * 14 + 'px">' +
+        (kids ? '<button type="button" class="icon toggle" aria-label="Recolher ou expandir">' + (collapsed.has(a.id) ? "▸" : "▾") + "</button>" : "") +
+        '<span class="label"></span></span>' +
+        '<span class="c-start">' + fmt(a.start_date) + "</span>" +
+        '<span class="c-dur">' + (a.duration_days === 0 ? "◆ marco" : a.duration_days + " d") + "</span>" +
+        '<span class="c-pct">' + pct + "%</span>" +
+        '<span class="c-act"><button type="button" class="icon" data-add="' + a.id + '" title="Nova subatividade" aria-label="Nova subatividade">＋</button>' +
+        '<button type="button" class="icon" data-edit="' + a.id + '" title="Editar" aria-label="Editar">✎</button></span>';
+      l.querySelector(".label").textContent = a.name;
+      l.querySelector(".label").dataset.edit = a.id;
+      const tog = l.querySelector(".toggle");
+      if (tog) tog.dataset.toggle = a.id;
+      row.appendChild(l);
+
+      const r = document.createElement("div");
+      r.className = "rcell";
+      r.style.gridTemplateColumns = "repeat(" + days + ", 26px)";
+      for (let i = 0; i < days; i++) {
+        if (isWeekend(minN + i)) {
+          const we = document.createElement("div");
+          we.className = "we";
+          we.style.cssText = "position:absolute;top:0;bottom:0;background:rgba(20,30,60,.035);left:" + i * 26 + "px;width:26px";
+          r.appendChild(we);
+        }
+      }
+      const x = (a.sn - minN) * 26;
+      const w = Math.max(a.duration_days, 1) * 26 - 4;
+      if (a.duration_days === 0 && leaf) {
+        const ms = document.createElement("div");
+        ms.className = "bar-t ms" + (pct >= 100 ? " done" : "");
+        ms.style.left = x + 13 + "px";
+        ms.dataset.edit = a.id;
+        r.appendChild(ms);
+      } else {
+        const b = document.createElement("div");
+        b.className = "bar-t" + (kids ? " sum" : "") + (pct >= 100 ? " done" : "");
+        b.style.left = x + 2 + "px";
+        b.style.width = w + "px";
+        b.title = a.name + " · " + fmt(a.start_date) + " a " + fmt(a.end_date) + " · " + pct + "%";
+        b.dataset.edit = a.id;
+        if (!kids) {
+          const f = document.createElement("div");
+          f.className = "fill";
+          f.style.width = pct + "%";
+          b.appendChild(f);
+        }
+        r.appendChild(b);
+      }
+      if (todayN >= minN && todayN <= maxN) {
+        const tl = document.createElement("div");
+        tl.className = "today-line";
+        tl.style.left = (todayN - minN) * 26 + 13 + "px";
+        r.appendChild(tl);
+      }
+      row.appendChild(r);
+      grid.appendChild(row);
+    });
+  }
+
+  // ---------- diálogos ----------
+  function fillParentOptions(selectedParent, selfId) {
+    const sel = $("act-parent");
+    sel.textContent = "";
+    const root = document.createElement("option");
+    root.value = "";
+    root.textContent = "Raiz (fase principal)";
+    sel.appendChild(root);
+    acts.filter((a) => a.id !== selfId && !isDescendant(a.id, selfId, acts)).forEach((a) => {
+      const o = document.createElement("option");
+      o.value = a.id;
+      o.textContent = a.name;
+      sel.appendChild(o);
+    });
+    sel.value = selectedParent || "";
+  }
+
+  function fillPredOptions(selectedPred, selfId) {
+    const sel = $("act-pred");
+    sel.textContent = "";
+    const none = document.createElement("option");
+    none.value = "";
+    none.textContent = "Nenhuma";
+    sel.appendChild(none);
+    acts.filter((a) => a.id !== selfId && isLeaf(a, acts)).forEach((a) => {
+      const o = document.createElement("option");
+      o.value = a.id;
+      o.textContent = a.name;
+      sel.appendChild(o);
+    });
+    sel.value = selectedPred || "";
+  }
+
+  function openActivity(id, parentId) {
+    editingId = id || null;
+    const a = id ? acts.find((x) => x.id === id) : null;
+    $("act-title").textContent = a ? "Editar atividade" : (parentId ? "Nova subatividade" : "Nova atividade");
+    $("act-name").value = a ? a.name : "";
+    $("act-start").value = a ? a.start_date : localToday();
+    $("act-dur").value = a ? a.duration_days : 1;
+    $("act-prog").value = a ? (a.progress || 0) : 0;
+    fillParentOptions(a ? a.parent_id : (parentId || ""), id);
+    fillPredOptions(a ? a.predecessor_id : "", id);
+    $("act-err").hidden = true;
+    $("act-del").hidden = !a;
+    $("dlg-act").showModal();
+    $("act-name").focus();
+  }
+
+  async function saveActivity(e) {
+    e.preventDefault();
+    const name = $("act-name").value.trim();
+    const start = $("act-start").value;
+    const dur = parseInt($("act-dur").value, 10);
+    const parent = $("act-parent").value || null;
+    const pred = $("act-pred").value || null;
+    const prog = Math.max(0, Math.min(100, parseInt($("act-prog").value, 10) || 0));
+    const errBox = $("act-err");
+    if (!name || !start || isNaN(dur) || dur < 0) { errBox.textContent = "Preencha nome, início e duração."; errBox.hidden = false; return; }
+    if (pred && pred === editingId) { errBox.textContent = "Uma atividade não pode depender dela mesma."; errBox.hidden = false; return; }
+    if (parent && editingId && isDescendant(parent, editingId, acts)) { errBox.textContent = "Escolha uma fase que não esteja dentro desta atividade."; errBox.hidden = false; return; }
+    try {
+      // Grava direto no banco: o refresh recarrega as atividades a partir dele
+      if (editingId) {
+        const { error } = await sb.from("prj_activities").update({
+          name, start_date: start, duration_days: dur, parent_id: parent, predecessor_id: pred, progress: prog
+        }).eq("id", editingId);
+        if (error) throw error;
+      } else {
+        const siblings = acts.filter((a) => a.parent_id === parent);
+        const pos = siblings.length ? Math.max(...siblings.map((a) => a.position)) + 1 : 0;
+        const { data: userData } = await sb.auth.getUser();
+        const uid = userData && userData.user ? userData.user.id : user.id;
+        const { error } = await sb.from("prj_activities").insert({
+          project_id: pid, user_id: uid, name, start_date: start, duration_days: dur,
+          parent_id: parent, predecessor_id: pred, progress: prog, position: pos
+        });
+        if (error) throw error;
+      }
+      $("dlg-act").close();
+      await refresh("Atividade salva");
+    } catch (err) {
+      errBox.textContent = "Não foi possível salvar: " + (err.message || "erro");
+      errBox.hidden = false;
+    }
+  }
+
+  async function deleteActivity() {
+    if (!editingId) return;
+    const a = acts.find((x) => x.id === editingId);
+    if (!window.confirm('Excluir "' + a.name + '" e suas subatividades? As tarefas correspondentes no Planner também serão excluídas.')) return;
+    const ids = new Set([a.id]);
+    const grow = () => { let changed = true; while (changed) { changed = false; acts.forEach((x) => { if (x.parent_id && ids.has(x.parent_id) && !ids.has(x.id)) { ids.add(x.id); changed = true; } }); } };
+    grow();
+    const plannerIds = acts.filter((x) => ids.has(x.id) && x.planner_event_id).map((x) => x.planner_event_id);
+    try {
+      if (plannerIds.length) {
+        const { error } = await sb.from("planner_events").delete().in("id", plannerIds);
+        if (error) throw error;
+      }
+      const { error } = await sb.from("prj_activities").delete().in("id", [...ids]);
+      if (error) throw error;
+      $("dlg-act").close();
+      acts = acts.filter((x) => !ids.has(x.id));
+      await refresh("Atividade excluída");
+    } catch (err) {
+      setStatus("Não foi possível excluir: " + (err.message || "erro"), true);
+    }
+  }
+
+  async function createProject(e) {
+    e.preventDefault();
+    const name = $("prj-name").value.trim();
+    const start = $("prj-start").value;
+    if (!name || !start) return;
+    const { data, error } = await sb.from("prj_projects").insert({ user_id: user.id, name, start_date: start }).select("id").single();
+    if (error) { $("prj-err").textContent = "Não foi possível criar: " + error.message; $("prj-err").hidden = false; return; }
+    pid = data.id;
+    $("dlg-prj").close();
+    $("prj-name").value = "";
+    await refresh("Projeto criado");
+  }
+
+  // ---------- eventos ----------
+  function bindEvents() {
+    $("prj-select").addEventListener("change", (e) => { pid = e.target.value; collapsed.clear(); refresh(); });
+    $("prj-new").addEventListener("click", () => {
+      $("prj-start").value = localToday();
+      $("prj-err").hidden = true;
+      $("dlg-prj").showModal();
+      $("prj-name").focus();
+    });
+    $("form-prj").addEventListener("submit", createProject);
+    $("act-new").addEventListener("click", () => {
+      if (!pid) { setStatus("Crie um projeto primeiro.", true); return; }
+      openActivity(null, null);
+    });
+    $("form-act").addEventListener("submit", saveActivity);
+    $("act-del").addEventListener("click", deleteActivity);
+    $("refresh").addEventListener("click", () => refresh("Atualizado"));
+    document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", () => $(b.dataset.close).close()));
+    $("grid").addEventListener("click", (e) => {
+      const t = e.target.closest("[data-edit],[data-add],[data-toggle]");
+      if (!t) return;
+      if (t.dataset.toggle) { collapsed.has(t.dataset.toggle) ? collapsed.delete(t.dataset.toggle) : collapsed.add(t.dataset.toggle); render(); return; }
+      if (t.dataset.add) { openActivity(null, t.dataset.add); return; }
+      if (t.dataset.edit) openActivity(t.dataset.edit, null);
+    });
+  }
+
+  // ---------- início ----------
+  async function start() {
+    bindEvents();
+    const { data: sess } = await sb.auth.getSession();
+    if (!sess || !sess.session) { $("login-box").hidden = false; return; }
+    user = sess.session.user;
+    await refresh();
+  }
+  start();
+})();
+</script>
+</body>
+</html>
