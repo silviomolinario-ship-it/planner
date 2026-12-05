@@ -3027,6 +3027,14 @@
     grip.title = "Arrastar para outra coluna";
     grip.setAttribute("aria-label", "Arrastar para outra coluna");
     grip.addEventListener("pointerdown", (e) => kbStartDrag(e, ev, card));
+    let projEl = null;
+    if (ev.project_label) {
+      const proj = document.createElement("div");
+      proj.className = "kb-proj";
+      proj.textContent = ev.project_label;
+      proj.title = ev.project_label;
+      projEl = proj;
+    }
     const title = document.createElement("div");
     title.className = "kb-title";
     title.textContent = ev.title;
@@ -3117,7 +3125,7 @@
     dup.setAttribute("aria-label", "Replicar tarefa");
     dup.addEventListener("click", () => duplicateEvent(ev));
     mvRow.append(mv, dup, del);
-    card.append(grip, title, meta, subInfo, bar, foot, actions, mvRow);
+    card.append(grip, ...(projEl ? [projEl] : []), title, meta, subInfo, bar, foot, actions, mvRow);
     return card;
   }
   // Exclui a tarefa (e as subtarefas criadas a partir dela)

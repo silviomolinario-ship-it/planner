@@ -287,7 +287,7 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
   async function pullFromPlanner() {
     const linked = acts.filter((a) => a.planner_event_id);
     if (!linked.length) return;
-    const { data: evs, error: e1 } = await sb.from("planner_events").select("id,starts_on,title").in("id", linked.map((a) => a.planner_event_id));
+    const { data: evs, error: e1 } = await sb.from("planner_events").select("id,starts_on,title,project_label").in("id", linked.map((a) => a.planner_event_id));
     if (e1) throw e1;
     const byEv = new Map((evs || []).map((e) => [e.id, e]));
     const { data: days, error: e2 } = await sb.from("planner_days").select("day,data");
@@ -302,16 +302,17 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
       if (!ev) continue;
       a.plan_start = ev.starts_on;
       a.plan_title = ev.title;
+      a.plan_label = ev.project_label || null;
       if (ev.starts_on && ev.starts_on !== a.start_date) a.start_date = ev.starts_on;
       if (done.has(a.planner_event_id)) a.progress = 100;
     }
   }
 
   // Projeto -> Planner: cria ou atualiza uma tarefa por atividade (folhas), na data da atividade
-  // Título no Planner: "Nome do projeto - Tarefa"
-  function plannerTitle(a) {
+  // Planner: título = nome completo da tarefa; rótulo pequeno = nome do projeto
+  function projectLabel() {
     const pj = projects.find((x) => x.id === pid);
-    return (pj ? pj.name + " - " : "") + a.name;
+    return pj ? pj.name : null;
   }
 
   async function pushToPlanner() {
@@ -319,16 +320,18 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
     const uid = userData && userData.user ? userData.user.id : user.id;
     for (const a of acts) {
       if (!isLeaf(a, acts) || !a.start_date) continue;
-      const title = plannerTitle(a);
+      const title = a.name;
+      const label = projectLabel();
       if (a.planner_event_id) {
-        if (a.plan_start === a.start_date && a.plan_title === title) continue;
-        const { error } = await sb.from("planner_events").update({ title, starts_on: a.start_date, ends_on: a.start_date }).eq("id", a.planner_event_id);
+        if (a.plan_start === a.start_date && a.plan_title === title && a.plan_label === label) continue;
+        const { error } = await sb.from("planner_events").update({ title, project_label: label, starts_on: a.start_date, ends_on: a.start_date }).eq("id", a.planner_event_id);
         if (error) throw error;
         a.plan_start = a.start_date;
         a.plan_title = title;
+        a.plan_label = label;
       } else {
         const { data, error } = await sb.from("planner_events").insert({
-          user_id: uid, title, start_time: "09:00", end_time: null, repeat_rule: "none",
+          user_id: uid, title, project_label: label, start_time: "09:00", end_time: null, repeat_rule: "none",
           starts_on: a.start_date, ends_on: a.start_date, kind: "tarefa", category_id: null,
           subcategory_id: null, is_priority: false, priority_level: null, activity_id: a.id
         }).select("id").single();
@@ -336,6 +339,7 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
         a.planner_event_id = data.id;
         a.plan_start = a.start_date;
         a.plan_title = title;
+        a.plan_label = label;
       }
     }
   }
