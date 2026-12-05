@@ -1455,3 +1455,11 @@ html[data-device="iphone"] .kb-board, html[data-device="ipad"] .kb-board, html[d
 @media (hover: none), (pointer: coarse) {
   .panel-menu > .submenu.open { flex-basis: 100%; order: 99; }
 }
+
+/* Atalhos no topo da Agenda, Tarefas e Kanban: Lembretes, Notas e Categorias */
+.tools-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.tools-row button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px; border-radius: 12px; font-size: 13px; }
+.tools-row button[aria-pressed="true"] { color: var(--accent); }
+.tools-row .ico { width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.panel-menu .menu-sep { width: 1px; align-self: stretch; margin: 6px 2px; background: var(--line); flex: 0 0 auto; }
+.panel-menu > a.menu-link, .panel-menu > button { height: 40px; min-height: 40px; box-sizing: border-box; }
