@@ -90,6 +90,7 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
   <div class="tools">
     <select id="prj-select" aria-label="Projeto"></select>
     <button id="prj-new" type="button">Novo projeto</button>
+    <button id="prj-edit" type="button">Editar projeto</button>
     <button id="act-new" class="primary" type="button">+ Atividade</button>
     <button id="refresh" type="button" title="Atualizar com o Planner">Atualizar</button>
   </div>
@@ -114,13 +115,18 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
 
 <dialog id="dlg-prj">
   <form id="form-prj" method="dialog">
-    <div class="dlg-head"><h2>Novo projeto</h2><button type="button" class="icon" data-close="dlg-prj" aria-label="Fechar">×</button></div>
+    <div class="dlg-head"><h2 id="prj-dlg-title">Novo projeto</h2><button type="button" class="icon" data-close="dlg-prj" aria-label="Fechar">×</button></div>
     <div class="dlg-body">
       <label>Nome do projeto<input id="prj-name" required placeholder="Ex.: Migração do sistema X"></label>
       <label>Início<input id="prj-start" type="date" required></label>
+      <div class="pair">
+        <label>Categoria<select id="prj-cat"></select></label>
+        <label>Subcategoria<select id="prj-sub"></select></label>
+      </div>
+      <p class="hint">A categoria do projeto vai para todas as tarefas dele no Planner.</p>
       <p id="prj-err" class="err" hidden></p>
     </div>
-    <div class="dlg-foot"><button type="button" data-close="dlg-prj">Cancelar</button><button class="primary" type="submit">Criar projeto</button></div>
+    <div class="dlg-foot"><button type="button" data-close="dlg-prj">Cancelar</button><button class="primary" id="prj-submit" type="submit">Criar projeto</button></div>
   </form>
 </dialog>
 
@@ -137,10 +143,6 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
       <div class="pair">
         <label>Dentro de<select id="act-parent"></select></label>
         <label>Depende de (predecessora)<select id="act-pred"></select></label>
-      </div>
-      <div class="pair">
-        <label>Categoria<select id="act-cat"></select></label>
-        <label>Subcategoria<select id="act-sub"></select></label>
       </div>
       <label>% concluído<input id="act-prog" type="number" min="0" max="100" step="5" value="0"></label>
       <p class="hint">A data de término é calculada. Se a predecessora terminar depois, esta atividade começa no dia seguinte a ela. Data alterada no Planner atualiza aqui.</p>
@@ -330,6 +332,10 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
     const pj = projects.find((x) => x.id === pid);
     return pj ? pj.name : null;
   }
+  function projectCats() {
+    const pj = projects.find((x) => x.id === pid) || {};
+    return { cat: pj.category_id || null, sub: pj.subcategory_id || null };
+  }
 
   function keyOf(title, label, cat, sub) { return JSON.stringify([title, label, cat || null, sub || null]); }
 
@@ -340,8 +346,7 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
       if (!isLeaf(a, acts) || !a.start_date) continue;
       const title = a.name;
       const label = projectLabel();
-      const cat = a.category_id || null;
-      const sub = a.subcategory_id || null;
+      const { cat, sub } = projectCats();
       const key = keyOf(title, label, cat, sub);
       if (a.planner_event_id) {
         if (a.plan_start === a.start_date && a.plan_key === key) continue;
@@ -371,8 +376,7 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
     const rows = acts.map((a) => ({
       id: a.id, project_id: pid, user_id: uid, parent_id: a.parent_id || null, position: a.position,
       name: a.name, start_date: a.start_date, end_date: a.end_date, duration_days: a.duration_days,
-      progress: a.progress || 0, predecessor_id: a.predecessor_id || null, planner_event_id: a.planner_event_id || null,
-      category_id: a.category_id || null, subcategory_id: a.subcategory_id || null
+      progress: a.progress || 0, predecessor_id: a.predecessor_id || null, planner_event_id: a.planner_event_id || null
     }));
     if (!rows.length) return;
     const { error } = await sb.from("prj_activities").upsert(rows, { onConflict: "id" });
@@ -548,8 +552,9 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
     sel.value = selectedPred || "";
   }
 
-  function fillCatOptions(selectedCat, selectedSub) {
-    const sel = $("act-cat");
+  // Categoria e subcategoria do projeto (iguais às do Planner); valem para todas as tarefas
+  function fillProjCats(selectedCat, selectedSub) {
+    const sel = $("prj-cat");
     sel.textContent = "";
     const none = document.createElement("option");
     none.value = "";
@@ -562,12 +567,12 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
       sel.appendChild(o);
     });
     sel.value = selectedCat || "";
-    fillSubOptions(selectedSub);
+    fillProjSubs(selectedSub);
   }
 
-  function fillSubOptions(selectedSub) {
-    const sel = $("act-sub");
-    const cat = $("act-cat").value;
+  function fillProjSubs(selectedSub) {
+    const sel = $("prj-sub");
+    const cat = $("prj-cat").value;
     sel.textContent = "";
     const none = document.createElement("option");
     none.value = "";
@@ -581,7 +586,7 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
     });
     sel.value = selectedSub || "";
   }
-  $("act-cat").addEventListener("change", () => fillSubOptions(""));
+  $("prj-cat").addEventListener("change", () => fillProjSubs(""));
 
   function openActivity(id, parentId) {
     editingId = id || null;
@@ -593,7 +598,6 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
     $("act-prog").value = a ? (a.progress || 0) : 0;
     fillParentOptions(a ? a.parent_id : (parentId || ""), id);
     fillPredOptions(a ? a.predecessor_id : "", id);
-    fillCatOptions(a ? a.category_id : "", a ? a.subcategory_id : "");
     $("act-err").hidden = true;
     $("act-del").hidden = !a;
     $("dlg-act").showModal();
@@ -607,8 +611,6 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
     const dur = parseInt($("act-dur").value, 10);
     const parent = $("act-parent").value || null;
     const pred = $("act-pred").value || null;
-    const cat = $("act-cat").value || null;
-    const sub = $("act-sub").value || null;
     const prog = Math.max(0, Math.min(100, parseInt($("act-prog").value, 10) || 0));
     const errBox = $("act-err");
     if (!name || !start || isNaN(dur) || dur < 0) { errBox.textContent = "Preencha nome, início e duração."; errBox.hidden = false; return; }
@@ -618,8 +620,7 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
       // Grava direto no banco: o refresh recarrega as atividades a partir dele
       if (editingId) {
         const { error } = await sb.from("prj_activities").update({
-          name, start_date: start, duration_days: dur, parent_id: parent, predecessor_id: pred, progress: prog,
-          category_id: cat, subcategory_id: sub
+          name, start_date: start, duration_days: dur, parent_id: parent, predecessor_id: pred, progress: prog
         }).eq("id", editingId);
         if (error) throw error;
       } else {
@@ -629,7 +630,7 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
         const uid = userData && userData.user ? userData.user.id : user.id;
         const { error } = await sb.from("prj_activities").insert({
           project_id: pid, user_id: uid, name, start_date: start, duration_days: dur,
-          parent_id: parent, predecessor_id: pred, progress: prog, position: pos, category_id: cat, subcategory_id: sub
+          parent_id: parent, predecessor_id: pred, progress: prog, position: pos
         });
         if (error) throw error;
       }
@@ -664,29 +665,44 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
     }
   }
 
-  async function createProject(e) {
+  let prjEditing = false;
+  function openProjectDialog(edit) {
+    prjEditing = edit;
+    const pj = edit ? projects.find((x) => x.id === pid) : null;
+    $("prj-dlg-title").textContent = edit ? "Editar projeto" : "Novo projeto";
+    $("prj-submit").textContent = edit ? "Salvar" : "Criar projeto";
+    $("prj-name").value = pj ? pj.name : "";
+    $("prj-start").value = pj ? pj.start_date : localToday();
+    fillProjCats(pj ? pj.category_id : "", pj ? pj.subcategory_id : "");
+    $("prj-err").hidden = true;
+    $("dlg-prj").showModal();
+    $("prj-name").focus();
+  }
+
+  async function saveProject(e) {
     e.preventDefault();
     const name = $("prj-name").value.trim();
     const start = $("prj-start").value;
     if (!name || !start) return;
-    const { data, error } = await sb.from("prj_projects").insert({ user_id: user.id, name, start_date: start }).select("id").single();
-    if (error) { $("prj-err").textContent = "Não foi possível criar: " + error.message; $("prj-err").hidden = false; return; }
-    pid = data.id;
+    const fields = { name, start_date: start, category_id: $("prj-cat").value || null, subcategory_id: $("prj-sub").value || null };
+    let res;
+    if (prjEditing && pid) {
+      res = await sb.from("prj_projects").update(fields).eq("id", pid).select("id").single();
+    } else {
+      res = await sb.from("prj_projects").insert(Object.assign({ user_id: user.id }, fields)).select("id").single();
+    }
+    if (res.error) { $("prj-err").textContent = "Não foi possível salvar: " + res.error.message; $("prj-err").hidden = false; return; }
+    pid = res.data.id;
     $("dlg-prj").close();
-    $("prj-name").value = "";
-    await refresh("Projeto criado");
+    await refresh(prjEditing ? "Projeto salvo" : "Projeto criado");
   }
 
   // ---------- eventos ----------
   function bindEvents() {
     $("prj-select").addEventListener("change", (e) => { pid = e.target.value; collapsed.clear(); refresh(); });
-    $("prj-new").addEventListener("click", () => {
-      $("prj-start").value = localToday();
-      $("prj-err").hidden = true;
-      $("dlg-prj").showModal();
-      $("prj-name").focus();
-    });
-    $("form-prj").addEventListener("submit", createProject);
+    $("prj-new").addEventListener("click", () => openProjectDialog(false));
+    $("form-prj").addEventListener("submit", saveProject);
+    $("prj-edit").addEventListener("click", () => { if (pid) openProjectDialog(true); });
     $("act-new").addEventListener("click", () => {
       if (!pid) { setStatus("Crie um projeto primeiro.", true); return; }
       openActivity(null, null);
