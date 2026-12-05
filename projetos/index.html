@@ -308,27 +308,34 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
   }
 
   // Projeto -> Planner: cria ou atualiza uma tarefa por atividade (folhas), na data da atividade
+  // Título no Planner: "Nome do projeto - Tarefa"
+  function plannerTitle(a) {
+    const pj = projects.find((x) => x.id === pid);
+    return (pj ? pj.name + " - " : "") + a.name;
+  }
+
   async function pushToPlanner() {
     const { data: userData } = await sb.auth.getUser();
     const uid = userData && userData.user ? userData.user.id : user.id;
     for (const a of acts) {
       if (!isLeaf(a, acts) || !a.start_date) continue;
+      const title = plannerTitle(a);
       if (a.planner_event_id) {
-        if (a.plan_start === a.start_date && a.plan_title === a.name) continue;
-        const { error } = await sb.from("planner_events").update({ title: a.name, starts_on: a.start_date, ends_on: a.start_date }).eq("id", a.planner_event_id);
+        if (a.plan_start === a.start_date && a.plan_title === title) continue;
+        const { error } = await sb.from("planner_events").update({ title, starts_on: a.start_date, ends_on: a.start_date }).eq("id", a.planner_event_id);
         if (error) throw error;
         a.plan_start = a.start_date;
-        a.plan_title = a.name;
+        a.plan_title = title;
       } else {
         const { data, error } = await sb.from("planner_events").insert({
-          user_id: uid, title: a.name, start_time: "09:00", end_time: null, repeat_rule: "none",
+          user_id: uid, title, start_time: "09:00", end_time: null, repeat_rule: "none",
           starts_on: a.start_date, ends_on: a.start_date, kind: "tarefa", category_id: null,
           subcategory_id: null, is_priority: false, priority_level: null, activity_id: a.id
         }).select("id").single();
         if (error) throw error;
         a.planner_event_id = data.id;
         a.plan_start = a.start_date;
-        a.plan_title = a.name;
+        a.plan_title = title;
       }
     }
   }
