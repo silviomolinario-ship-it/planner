@@ -1462,3 +1462,10 @@ html[data-device="iphone"] .kb-board, html[data-device="ipad"] .kb-board, html[d
 .top .tool-icon[aria-pressed="true"] { color: var(--accent); }
 .panel-menu .menu-sep { width: 1px; align-self: stretch; margin: 6px 2px; background: var(--line); flex: 0 0 auto; }
 .panel-menu > a.menu-link, .panel-menu > button { height: 40px; min-height: 40px; box-sizing: border-box; }
+
+/* Importar reuniões (.json) */
+.imp-list { display: grid; gap: 8px; max-height: 55vh; overflow: auto; }
+.imp-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+.imp-row input { margin-top: 4px; flex: 0 0 auto; }
+.imp-row small { color: var(--muted); }
+.imp-row.off { opacity: .5; cursor: default; }

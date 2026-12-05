@@ -105,6 +105,8 @@
             <button type="button" data-filter="ativas" aria-pressed="false">Ativas</button>
             <button type="button" data-filter="concluidas" aria-pressed="false">Concluídas</button>
             <button id="open-task-modal" class="primary" type="button">Nova tarefa</button>
+            <button id="imp-open" type="button">Importar agenda (.json)</button>
+            <input id="imp-file" type="file" accept=".json,application/json" hidden>
           </div>
           <div id="events-list"></div>
 
@@ -203,6 +205,14 @@
       <div id="dash-history"></div>
     </div>
   </section>
+<div id="modal-import" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-import-title">
+    <div class="modal-head"><h2 id="modal-import-title">Importar reuniões</h2><button type="button" class="modal-close" data-close="modal-import" aria-label="Fechar">×</button></div>
+    <p class="hint" id="imp-info"></p>
+    <div id="imp-list" class="imp-list"></div>
+    <div class="modal-actions"><button type="button" class="ghost" id="imp-all">Marcar todas</button><button type="button" class="ghost" data-close="modal-import">Cancelar</button><button type="button" class="primary" id="imp-create">Criar tarefas</button></div>
+  </div>
+</div>
 <div id="modal-tarefa" class="modal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-tarefa-title">
     <div class="modal-head"><h2 id="modal-tarefa-title">Tarefa</h2><button type="button" class="modal-close" data-close="modal-tarefa" aria-label="Fechar">×</button></div>
@@ -1628,6 +1638,110 @@
     $(id).hidden = true;
     document.body.style.overflow = "";
   }
+  // ---------- Importar reuniões de um .json (Outlook) ----------
+  const impState = { items: [] };
+  const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+  const brDate = (d) => (d || "").split("-").reverse().join("/");
+  function renderImport(info) {
+    const list = $("imp-list");
+    list.innerHTML = "";
+    impState.items.forEach((r, i) => {
+      const off = r.cancelada === true;
+      const row = document.createElement("label");
+      row.className = "imp-row" + (off ? " off" : "");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.dataset.idx = String(i);
+      cb.disabled = off;
+      const txt = document.createElement("span");
+      const t = document.createElement("b");
+      t.textContent = r.titulo || "(sem título)";
+      const meta = document.createElement("small");
+      meta.textContent = [brDate(r.data), r.dia_semana, (r.inicio || "") + (r.fim ? "–" + r.fim : ""), off ? "cancelada" : r.status, r.local].filter(Boolean).join(" · ");
+      txt.append(t, document.createElement("br"), meta);
+      row.append(cb, txt);
+      list.append(row);
+    });
+    const n = impState.items.length;
+    $("imp-info").textContent = (info && info.fonte ? info.fonte + ". " : "") + n + (n === 1 ? " reunião encontrada." : " reuniões encontradas.") + " Marque as que quer transformar em tarefas (categoria Fiserv, subcategoria Reunião).";
+  }
+  $("imp-open").addEventListener("click", () => $("imp-file").click());
+  $("imp-file").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    e.target.value = "";
+    if (!file) return;
+    let data;
+    try { data = JSON.parse(await file.text()); } catch (err) { setStatus("Arquivo não é um JSON válido"); return; }
+    const list = Array.isArray(data && data.reunioes) ? data.reunioes : [];
+    const valid = list.filter((r) => r && typeof r === "object" && r.titulo && r.data);
+    if (!valid.length) { setStatus("O arquivo não tem reuniões com título e data"); return; }
+    impState.items = valid;
+    renderImport(data);
+    openModal("modal-import");
+  });
+  $("imp-all").addEventListener("click", () => {
+    const boxes = [...document.querySelectorAll("#imp-list input[type=checkbox]:not(:disabled)")];
+    const all = boxes.every((c) => c.checked);
+    boxes.forEach((c) => { c.checked = !all; });
+  });
+  async function ensureCategory(name) {
+    let cat = categories.find((c) => norm(c.name) === norm(name));
+    if (cat) return cat;
+    const { data: userData } = await sb.auth.getUser();
+    const { error } = await sb.from("planner_categories").insert({ user_id: userData.user.id, name: name, color: "#2f9bff" });
+    if (error) throw error;
+    await loadCategories();
+    cat = categories.find((c) => norm(c.name) === norm(name));
+    if (!cat) throw new Error("categoria");
+    return cat;
+  }
+  async function ensureSubcategory(cat, name) {
+    let sub = subcats.find((s) => s.category_id === cat.id && norm(s.name) === norm(name));
+    if (sub) return sub;
+    const { data: userData } = await sb.auth.getUser();
+    const { error } = await sb.from("planner_subcategories").insert({ user_id: userData.user.id, category_id: cat.id, name: name });
+    if (error) throw error;
+    await loadSubcats();
+    sub = subcats.find((s) => s.category_id === cat.id && norm(s.name) === norm(name));
+    if (!sub) throw new Error("subcategoria");
+    return sub;
+  }
+  $("imp-create").addEventListener("click", async () => {
+    const picked = [...document.querySelectorAll("#imp-list input[type=checkbox]:checked")].map((c) => impState.items[Number(c.dataset.idx)]);
+    if (!picked.length) { setStatus("Marque ao menos uma reunião"); return; }
+    const btn = $("imp-create");
+    btn.disabled = true;
+    try {
+      const { data: userData } = await sb.auth.getUser();
+      const cat = await ensureCategory("Fiserv");
+      const sub = await ensureSubcategory(cat, "Reunião");
+      const rows = picked.map((r) => ({
+        user_id: userData.user.id,
+        title: r.titulo,
+        start_time: r.inicio || null,
+        end_time: r.fim || null,
+        repeat_rule: "none",
+        starts_on: r.data,
+        ends_on: r.data,
+        kind: "reuniao",
+        category_id: cat.id,
+        subcategory_id: sub.id,
+        is_priority: false,
+        priority_level: null
+      }));
+      const { error } = await sb.from("planner_events").insert(rows);
+      if (error) throw error;
+      closeModal("modal-import");
+      changeDay(picked[0].data);
+      await loadEvents();
+      setStatus(rows.length + (rows.length === 1 ? " reunião importada" : " reuniões importadas") + " em " + brDate(picked[0].data) + ".");
+    } catch (err) {
+      setStatus("Não foi possível importar as reuniões");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
   document.querySelectorAll("[data-close]").forEach((b) => {
     b.addEventListener("click", () => {
       const id = b.dataset.close;
