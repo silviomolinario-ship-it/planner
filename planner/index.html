@@ -162,7 +162,7 @@
         </section>
       </div>
     </div>
-    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-05-1954</span></footer>
+    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-05-1957</span></footer>
   </section>
 
   <section id="cats-screen" hidden>
@@ -264,6 +264,7 @@
             </select>
             <button id="ev-submit" class="primary" type="submit">Adicionar tarefa</button>
             <button id="ev-cancel" type="button" hidden>Cancelar edição</button>
+            <button id="ev-delete" class="danger-btn" type="button" hidden>Excluir tarefa</button>
           </form>
   </div>
 </div>
@@ -1166,6 +1167,7 @@
     subsOf(ev).forEach((sub) => addSubRow(sub));
     $("ev-submit").textContent = "Salvar alterações";
     $("ev-cancel").hidden = false;
+    $("ev-delete").hidden = false;
     openModal("modal-tarefa", "Editar tarefa");
   }
   // Replicar: abre o formulário com os dados da tarefa como uma tarefa nova (nada é alterado até salvar)
@@ -1199,6 +1201,7 @@
     $("ev-level").hidden = true;
     $("ev-submit").textContent = "Adicionar tarefa";
     $("ev-cancel").hidden = true;
+    $("ev-delete").hidden = true;
   }
 
   // Tarefa recorrente: cria uma tarefa separada para cada dia que cai na regra, até a data final
@@ -1762,6 +1765,15 @@
   $("open-task-modal").addEventListener("click", () => { resetForm(); openModal("modal-tarefa", "Nova tarefa"); });
   $("open-bk-modal").addEventListener("click", () => { bkResetForm(); openModal("modal-bk", "Nova atividade no backlog"); });
   $("ev-cancel").addEventListener("click", () => closeModal("modal-tarefa"));
+  $("ev-delete").addEventListener("click", async () => {
+    const ev = events.find((x) => x.id === editingId);
+    if (!ev) return;
+    const btn = $("ev-delete");
+    btn.disabled = true;
+    const removed = await deleteWithSeries(ev);
+    btn.disabled = false;
+    if (removed) { closeModal("modal-tarefa"); resetForm(); }
+  });
   $("bk-cancel").addEventListener("click", () => closeModal("modal-bk"));
 
   // ---------- Backlog ----------
@@ -3269,7 +3281,7 @@
     return group.length > 1 ? group : [ev];
   }
   async function deleteWithSeries(ev) {
-    if (!window.confirm('Excluir "' + ev.title + '"?')) return;
+    if (!window.confirm('Excluir "' + ev.title + '"?')) return false;
     let list = [ev];
     const group = seriesOf(ev);
     if (group.length > 1) {
@@ -3279,9 +3291,11 @@
     try {
       await removeEventRows(list);
       setStatus(list.length > 1 ? list.length + " tarefas excluídas" : "Tarefa excluída");
+      return true;
     } catch (err) {
       setStatus("Não foi possível excluir: " + (err && err.message ? err.message : "erro de conexão"));
       await loadEvents();
+      return false;
     }
   }
   async function kbDelete(ev) {
