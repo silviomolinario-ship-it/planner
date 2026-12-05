@@ -50,21 +50,26 @@
       <div class="top-menu-row">
       <nav class="panel-menu" id="planner-menu-items" aria-label="Painéis">
       <button type="button" class="curtain-btn" id="curtain-planner" aria-expanded="false" aria-controls="planner-menu-items">☰ Menu</button>
-      <button id="show-agenda" type="button" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Agenda</span></button>
-      <button type="button" data-toggle="lembretes" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Lembretes</span></button>
-      <button type="button" data-toggle="tarefas" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Tarefas</span></button>
-      <button type="button" data-toggle="notas" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg><span>Notas</span></button>
-      <button type="button" data-toggle="backlog" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Backlog</span></button>
-      <button type="button" data-toggle="kanban" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg><span>Kanban</span></button>
+      <button type="button" class="menu-top" data-sub="sub-planner" aria-expanded="false" aria-haspopup="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Planner</span></button>
+      <div class="submenu" id="sub-planner" role="menu">
+        <button id="show-agenda" type="button" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Agenda</span></button>
+        <button type="button" data-toggle="notas" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg><span>Notas</span></button>
+        <button type="button" data-toggle="lembretes" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Lembretes</span></button>
+        <button type="button" data-toggle="tarefas" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Tarefas</span></button>
+        <button type="button" data-toggle="kanban" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg><span>Kanban</span></button>
+        <button type="button" data-toggle="semana" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2"/></svg><span>Semana</span></button>
+        <button type="button" data-toggle="mes" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="8" cy="14" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="16" cy="14" r="1"/><circle cx="8" cy="18" r="1"/><circle cx="12" cy="18" r="1"/></svg><span>Mês</span></button>
+        <button id="open-dash" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Dashboard</span></button>
+      </div>
+      <button type="button" data-toggle="projetos" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h9M3 12h13M3 18h7"/><path d="M16 5l2 2 4-4M16 11l2 2 4-4M16 17l2 2 4-4"/></svg><span>Projetos</span></button>
       <button type="button" data-toggle="objetivos" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>Objetivos</span></button>
-    <button type="button" data-toggle="projetos" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h9M3 12h13M3 18h7"/><path d="M16 5l2 2 4-4M16 11l2 2 4-4M16 17l2 2 4-4"/></svg><span>Projetos</span></button>
-      <button type="button" data-toggle="semana" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2"/></svg><span>Semana</span></button>
-      <button type="button" data-toggle="mes" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="8" cy="14" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="16" cy="14" r="1"/><circle cx="8" cy="18" r="1"/><circle cx="12" cy="18" r="1"/></svg><span>Mês</span></button>
-      <button id="open-dash" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Dashboard</span></button>
-      <button id="open-cats" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span>Categorias</span></button>
-      <button id="open-theme" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.6-4-8.6-9-8.6z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7.5" r="1.2"/><circle cx="14.5" cy="7.5" r="1.2"/></svg><span>Temas</span></button>
       <a class="menu-link" href="../financas/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><path d="M16 14.5h2"/></svg><span>Financeiro</span></a>
-      </nav>
+      <button type="button" class="menu-top" data-sub="sub-tema" aria-expanded="false" aria-haspopup="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.6-4-8.6-9-8.6z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7.5" r="1.2"/><circle cx="14.5" cy="7.5" r="1.2"/></svg><span>Tema</span></button>
+      <div class="submenu" id="sub-tema" role="menu">
+        <button id="open-theme" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4c0-4.6-4-8.6-9-8.6z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7.5" r="1.2"/><circle cx="14.5" cy="7.5" r="1.2"/></svg><span>Personalizar…</span></button>
+      </div>
+      <button id="open-cats" type="button" style="display:none" aria-hidden="true">Categorias</button>
+    </nav>
       </div>
     </header>
 
@@ -3524,6 +3529,78 @@
   m.addEventListener("click", function (e) {
     if (e.target !== b && e.target.closest("button, a")) set(false);
   });
+})();
+</script>
+<script>
+(function () {
+  // Menu em grupos: Planner e Tema abrem submenu (hover no computador, toque no celular)
+  var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var tops = Array.prototype.slice.call(document.querySelectorAll(".menu-top[data-sub]"));
+  var timer = null;
+  function subOf(btn) { return document.getElementById(btn.getAttribute("data-sub")); }
+  function closeAll() {
+    tops.forEach(function (b) {
+      var s = subOf(b);
+      if (s) s.classList.remove("open");
+      b.setAttribute("aria-expanded", "false");
+    });
+  }
+  function place(btn, sub) {
+    if (!fine || !sub.offsetParent) return;
+    var br = btn.getBoundingClientRect(), pr = sub.offsetParent.getBoundingClientRect();
+    var left = br.left - pr.left, maxLeft = window.innerWidth - pr.left - sub.offsetWidth - 8;
+    if (left > maxLeft) left = Math.max(8 - pr.left, maxLeft); // não sai da tela pela direita
+    sub.style.left = left + "px";
+    sub.style.top = (br.bottom - pr.top + 8) + "px";
+  }
+  function openSub(btn) {
+    var s = subOf(btn);
+    if (!s) return;
+    tops.forEach(function (b) { if (b !== btn) { var o = subOf(b); if (o) o.classList.remove("open"); b.setAttribute("aria-expanded", "false"); } });
+    s.classList.add("open");
+    btn.setAttribute("aria-expanded", "true");
+    place(btn, s);
+  }
+  function later() { clearTimeout(timer); timer = setTimeout(closeAll, 240); }
+  tops.forEach(function (btn) {
+    var sub = subOf(btn);
+    if (!sub) return;
+    btn.addEventListener("mouseenter", function () { clearTimeout(timer); if (fine) openSub(btn); });
+    btn.addEventListener("mouseleave", later);
+    sub.addEventListener("mouseenter", function () { clearTimeout(timer); });
+    sub.addEventListener("mouseleave", later);
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (sub.classList.contains("open")) closeAll(); else openSub(btn);
+    });
+    sub.addEventListener("click", function (e) { if (e.target.closest("button")) closeAll(); });
+  });
+  document.addEventListener("click", function (e) { if (!e.target.closest(".menu-top, .submenu")) closeAll(); });
+  window.addEventListener("resize", function () {
+    tops.forEach(function (b) { var s = subOf(b); if (s && s.classList.contains("open")) place(b, s); });
+  });
+
+  // Temas no submenu Tema (mesmos temas da tela de Temas)
+  var THEME_LIST = [["liquid", "Liquid Glass"], ["claro", "Vidro claro"], ["noite", "Noite"], ["aurora", "Aurora"], ["grafite", "Grafite"], ["poente", "Pôr do sol"], ["cristal", "Cristal neon"], ["fosco", "Vidro fosco"], ["mare", "Maré profunda"], ["rose", "Tinta rosé"]];
+  var tsub = document.getElementById("sub-tema");
+  var personalizar = document.getElementById("open-theme");
+  function markTheme() {
+    var cur = document.documentElement.dataset.tema || "liquid";
+    tsub.querySelectorAll("button[data-tema]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.tema === cur)); });
+  }
+  THEME_LIST.forEach(function (t) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.dataset.tema = t[0];
+    b.textContent = t[1];
+    b.addEventListener("click", function () {
+      document.documentElement.dataset.tema = t[0];
+      try { localStorage.setItem("planner-tema", t[0]); } catch (e) {}
+      markTheme();
+    });
+    tsub.insertBefore(b, personalizar);
+  });
+  markTheme();
 })();
 </script>
 </body>

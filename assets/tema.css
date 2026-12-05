@@ -1009,6 +1009,8 @@ html[data-device="iphone"] .hist-table td::before { white-space: nowrap; }
   #app > .top { position: relative; top: auto; }
 }
 .panel-menu a.menu-link, .panel-menu > button { align-self: center; height: auto; }
+
+.panel-menu a.menu-link, .panel-menu > .menu-top { align-self: center; height: auto; }
 .top .top-menu-row > .panel-menu { align-items: center; }
 
 /* Botão ícone de migrar tarefa */
@@ -1280,9 +1282,27 @@ html[data-device="ipad"]:not(.embedded) .panel-menu > a.menu-link , html[data-de
   border: 0 !important; border-radius: 14px !important; background: transparent !important; color: rgba(255,255,255,.62) !important;
   box-shadow: none !important; animation: none !important; font-size: inherit !important;
 }
+
+html[data-device="iphone"]:not(.embedded) .panel-menu > .menu-top,
+html[data-device="iphone"]:not(.embedded) .panel-menu > a.menu-link,
+html[data-device="ipad"]:not(.embedded) .panel-menu > .menu-top, html[data-device="mac"]:not(.embedded) .panel-menu > .menu-top,
+html[data-device="ipad"]:not(.embedded) .panel-menu > a.menu-link , html[data-device="mac"]:not(.embedded) .panel-menu > a.menu-link {
+  display: inline-flex !important; flex: 0 0 auto !important; position: relative;
+  width: 50px !important; min-width: 50px !important; height: 50px !important; min-height: 50px !important;
+  padding: 0 !important; margin: 0 !important; align-items: center !important; justify-content: center !important;
+  border: 0 !important; border-radius: 14px !important; background: transparent !important; color: rgba(255,255,255,.62) !important;
+  box-shadow: none !important; animation: none !important; font-size: inherit !important;
+}
 html[data-device="iphone"]:not(.embedded) .panel-menu > button > span,
 html[data-device="iphone"]:not(.embedded) .panel-menu > a.menu-link > span,
 html[data-device="ipad"]:not(.embedded) .panel-menu > button > span, html[data-device="mac"]:not(.embedded) .panel-menu > button > span,
+html[data-device="ipad"]:not(.embedded) .panel-menu > a.menu-link > span , html[data-device="mac"]:not(.embedded) .panel-menu > a.menu-link > span {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; border: 0;
+}
+
+html[data-device="iphone"]:not(.embedded) .panel-menu > .menu-top > span,
+html[data-device="iphone"]:not(.embedded) .panel-menu > a.menu-link > span,
+html[data-device="ipad"]:not(.embedded) .panel-menu > .menu-top > span, html[data-device="mac"]:not(.embedded) .panel-menu > .menu-top > span,
 html[data-device="ipad"]:not(.embedded) .panel-menu > a.menu-link > span , html[data-device="mac"]:not(.embedded) .panel-menu > a.menu-link > span {
   position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: -1px; padding: 0; border: 0;
 }
@@ -1290,14 +1310,30 @@ html[data-device="iphone"]:not(.embedded) .panel-menu > button .ico,
 html[data-device="iphone"]:not(.embedded) .panel-menu > a.menu-link .ico,
 html[data-device="ipad"]:not(.embedded) .panel-menu > button .ico, html[data-device="mac"]:not(.embedded) .panel-menu > button .ico,
 html[data-device="ipad"]:not(.embedded) .panel-menu > a.menu-link .ico , html[data-device="mac"]:not(.embedded) .panel-menu > a.menu-link .ico { width: 24px !important; height: 24px !important; }
+
+html[data-device="iphone"]:not(.embedded) .panel-menu > .menu-top .ico,
+html[data-device="iphone"]:not(.embedded) .panel-menu > a.menu-link .ico,
+html[data-device="ipad"]:not(.embedded) .panel-menu > .menu-top .ico, html[data-device="mac"]:not(.embedded) .panel-menu > .menu-top .ico,
+html[data-device="ipad"]:not(.embedded) .panel-menu > a.menu-link .ico , html[data-device="mac"]:not(.embedded) .panel-menu > a.menu-link .ico { width: 24px !important; height: 24px !important; }
 html[data-device="iphone"]:not(.embedded) .panel-menu > button[aria-pressed="true"],
 html[data-device="ipad"]:not(.embedded) .panel-menu > button[aria-pressed="true"] , html[data-device="mac"]:not(.embedded) .panel-menu > button[aria-pressed="true"] {
   background: rgba(255,255,255,.16) !important; color: #fff !important;
 }
+
+html[data-device="iphone"]:not(.embedded) .panel-menu > .menu-top[aria-pressed="true"],
+html[data-device="ipad"]:not(.embedded) .panel-menu > .menu-top[aria-pressed="true"] , html[data-device="mac"]:not(.embedded) .panel-menu > .menu-top[aria-pressed="true"] {
+  background: rgba(255,255,255,.16) !important; color: #fff !important;
+}
 html[data-device="iphone"]:not(.embedded) .panel-menu > button[aria-pressed="true"]::after,
 html[data-device="ipad"]:not(.embedded) .panel-menu > button[aria-pressed="true"]::after , html[data-device="mac"]:not(.embedded) .panel-menu > button[aria-pressed="true"]::after { display: none !important; }
+
+html[data-device="iphone"]:not(.embedded) .panel-menu > .menu-top[aria-pressed="true"]::after,
+html[data-device="ipad"]:not(.embedded) .panel-menu > .menu-top[aria-pressed="true"]::after , html[data-device="mac"]:not(.embedded) .panel-menu > .menu-top[aria-pressed="true"]::after { display: none !important; }
 html[data-device="iphone"]:not(.embedded) .panel-menu > button[aria-pressed="true"] .ico,
 html[data-device="ipad"]:not(.embedded) .panel-menu > button[aria-pressed="true"] .ico , html[data-device="mac"]:not(.embedded) .panel-menu > button[aria-pressed="true"] .ico { stroke: #7dd3fc; }
+
+html[data-device="iphone"]:not(.embedded) .panel-menu > .menu-top[aria-pressed="true"] .ico,
+html[data-device="ipad"]:not(.embedded) .panel-menu > .menu-top[aria-pressed="true"] .ico , html[data-device="mac"]:not(.embedded) .panel-menu > .menu-top[aria-pressed="true"] .ico { stroke: #7dd3fc; }
 html[data-device="iphone"] #menu-toggle, html[data-device="ipad"] #menu-toggle, html[data-device="mac"] #menu-toggle { display: none !important; }
 html[data-device="mac"]:not(.embedded) .panel-menu.panel-menu { justify-content: center !important; }
 html[data-device="iphone"]:not(.embedded) #app, html[data-device="ipad"]:not(.embedded) #app, html[data-device="mac"]:not(.embedded) #app,
@@ -1322,11 +1358,23 @@ html[data-device="iphone"]:not(.embedded) .panel-menu > button, html[data-device
   width: 42px !important; min-width: 42px !important; height: 42px !important; min-height: 42px !important;
   border-radius: 50% !important; color: rgba(255,255,255,.72) !important; background: transparent !important;
 }
+
+html[data-device="iphone"]:not(.embedded) .panel-menu > .menu-top, html[data-device="iphone"]:not(.embedded) .panel-menu > a.menu-link, html[data-device="ipad"]:not(.embedded) .panel-menu > .menu-top, html[data-device="ipad"]:not(.embedded) .panel-menu > a.menu-link, html[data-device="mac"]:not(.embedded) .panel-menu > .menu-top, html[data-device="mac"]:not(.embedded) .panel-menu > a.menu-link {
+  width: 42px !important; min-width: 42px !important; height: 42px !important; min-height: 42px !important;
+  border-radius: 50% !important; color: rgba(255,255,255,.72) !important; background: transparent !important;
+}
 html[data-device="iphone"]:not(.embedded) .panel-menu > button[aria-pressed="true"], html[data-device="ipad"]:not(.embedded) .panel-menu > button[aria-pressed="true"], html[data-device="mac"]:not(.embedded) .panel-menu > button[aria-pressed="true"] {
   background: rgba(255,255,255,.24) !important; color: #fff !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 0 0 1px rgba(255,255,255,.16) !important;
 }
+
+html[data-device="iphone"]:not(.embedded) .panel-menu > .menu-top[aria-pressed="true"], html[data-device="ipad"]:not(.embedded) .panel-menu > .menu-top[aria-pressed="true"], html[data-device="mac"]:not(.embedded) .panel-menu > .menu-top[aria-pressed="true"] {
+  background: rgba(255,255,255,.24) !important; color: #fff !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 0 0 1px rgba(255,255,255,.16) !important;
+}
 html[data-device="iphone"]:not(.embedded) .panel-menu > button[aria-pressed="true"] .ico, html[data-device="ipad"]:not(.embedded) .panel-menu > button[aria-pressed="true"] .ico, html[data-device="mac"]:not(.embedded) .panel-menu > button[aria-pressed="true"] .ico { stroke: #fff !important; }
+
+html[data-device="iphone"]:not(.embedded) .panel-menu > .menu-top[aria-pressed="true"] .ico, html[data-device="ipad"]:not(.embedded) .panel-menu > .menu-top[aria-pressed="true"] .ico, html[data-device="mac"]:not(.embedded) .panel-menu > .menu-top[aria-pressed="true"] .ico { stroke: #fff !important; }
 
 /* ---------- Temas inspirados em pesquisa de Liquid Glass para dashboards ----------
    Cristal neon: vidro muito translúcido, brilho neon e fundo escuro (dashboards de trading)
@@ -1390,3 +1438,20 @@ html[data-device="iphone"] .kb-board, html[data-device="ipad"] .kb-board, html[d
 .ev-error[hidden] { display: none; }
 .projetos-card { padding: 0; overflow: hidden; }
 .projetos-frame { display: block; width: 100%; height: calc(100vh - 140px); min-height: 560px; border: 0; }
+
+/* Menu em grupos (Planner, Tema): submenu aparece ao passar o mouse; no toque, ao tocar */
+.panel-menu > .submenu { display: none; flex-wrap: wrap; gap: 6px; }
+.panel-menu > .submenu.open { display: flex; }
+.panel-menu > .submenu button { min-height: 38px; }
+.panel-menu > .submenu button[aria-pressed="true"] { box-shadow: 0 0 0 2px rgba(125,211,252,.55); }
+@media (hover: hover) and (pointer: fine) {
+  .panel-menu > .submenu {
+    position: absolute; z-index: 80; width: max-content; max-width: min(560px, 92vw);
+    padding: 10px; border-radius: 16px; border: 1px solid rgba(255,255,255,.16);
+    background: linear-gradient(180deg, rgba(30,38,76,.97), rgba(18,24,52,.97));
+    box-shadow: 0 22px 46px rgba(0,0,0,.45);
+  }
+}
+@media (hover: none), (pointer: coarse) {
+  .panel-menu > .submenu.open { flex-basis: 100%; order: 99; }
+}
