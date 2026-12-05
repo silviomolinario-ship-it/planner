@@ -40,6 +40,7 @@
       </label>
       <button id="next" type="button" aria-label="Próximo dia">›</button>
       <button id="today" type="button">Hoje</button>
+      <button type="button" class="tool-icon tool-icon-agenda" aria-pressed="true" title="Agenda" aria-label="Agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button><button type="button" class="tool-icon" data-toggle="tarefas" aria-pressed="false" title="Tarefas" aria-label="Tarefas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></button><button type="button" class="tool-icon" data-toggle="kanban" aria-pressed="false" title="Kanban" aria-label="Kanban"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg></button>
       <button type="button" class="tool-icon" data-toggle="lembretes" aria-pressed="false" title="Lembretes" aria-label="Lembretes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button><button type="button" class="tool-icon" data-toggle="notas" aria-pressed="false" title="Notas" aria-label="Notas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg></button><button type="button" class="tool-icon open-cats-btn" title="Categorias" aria-label="Categorias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></button>
       <button type="button" class="tool-icon" data-toggle="semana" aria-pressed="false" title="Semana" aria-label="Semana"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2"/></svg></button><button type="button" class="tool-icon" data-toggle="mes" aria-pressed="false" title="Mês" aria-label="Mês"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="8" cy="14" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="16" cy="14" r="1"/><circle cx="8" cy="18" r="1"/><circle cx="12" cy="18" r="1"/></svg></button><button type="button" class="tool-icon" id="open-dash" title="Relatório" aria-label="Relatório"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></button>
       <span class="spacer"></span>
@@ -2124,13 +2125,14 @@
     document.querySelector(".hours").style.display = panelsOpen ? "none" : "";
     document.querySelector(".grid").classList.add("solo");
     $("show-agenda").setAttribute("aria-pressed", String(!panelsOpen));
+    document.querySelectorAll(".tool-icon-agenda").forEach((b) => b.setAttribute("aria-pressed", String(!panelsOpen)));
   }
   // Botão Agenda: fecha os painéis e volta para a agenda
-  $("show-agenda").addEventListener("click", () => {
+  document.querySelectorAll("#show-agenda, .tool-icon-agenda").forEach((b) => b.addEventListener("click", () => {
     openPanels = [];
     try { localStorage.setItem("planner-panels", "[]"); } catch (e) {}
     applyPanels();
-  });
+  }));
   document.querySelectorAll("[data-toggle]").forEach((b) => {
     b.addEventListener("click", () => {
       const k = b.dataset.toggle;
