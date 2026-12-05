@@ -5,68 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Projetos</title>
-<script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
+<script>if (window.self !== window.top) document.documentElement.classList.add("embedded"); try { var t = localStorage.getItem("planner-tema"); if (t) document.documentElement.dataset.tema = t; } catch (e) {}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../assets/tema.css">
 <style>
-:root {
-  --ink: #1b2236; --muted: #55607a; --accent: #3b6cf6; --accent-soft: rgba(59,108,246,.14);
-  --line: rgba(20,30,60,.12); --card: rgba(255,255,255,.9); --shadow: 0 14px 30px rgba(30,40,90,.12);
-  --done: #15966a; --late: #e0573f; --sum: #1b2236; --dw: 26px; --left: 600px;
-}
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-html, body { min-height: 100%; }
-body {
-  margin: 0; color: var(--ink); font-family: Manrope, system-ui, -apple-system, sans-serif; font-size: 15px;
-  padding: 16px max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-  background: radial-gradient(860px 560px at 90% 110%, rgba(255,190,140,.45), transparent 66%),
-    radial-gradient(760px 520px at -6% -10%, rgba(120,160,255,.45), transparent 62%),
-    linear-gradient(180deg, #eef3ff 0%, #f7eefb 100%);
-  background-attachment: fixed;
-}
-a { color: inherit; }
-.top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.top h1 { font-size: 22px; margin: 0; }
+/* Projetos usa o mesmo tema e os mesmos componentes do Planner (assets/tema.css) */
+:root { --card: var(--glass); --done: var(--ok); --late: var(--danger); --sum: var(--ink); --dw: 26px; --left: 600px; }
+html.embedded body { padding: 8px; }
+html.embedded .back { display: none; }
 .top .left { display: flex; align-items: center; gap: 12px; }
-.back { color: var(--muted); text-decoration: none; font-weight: 700; font-size: 14px; }
-.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.top h1 { font-size: 20px; margin: 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .status { color: var(--muted); font-size: 13px; min-height: 18px; margin: 0 0 10px; }
-.status.err { color: var(--late); }
-button {
-  font: inherit; font-weight: 700; min-height: 40px; padding: 8px 14px; cursor: pointer;
-  border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.92); color: var(--ink);
-  box-shadow: 0 2px 6px rgba(30,40,90,.06);
-}
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.status.err { color: var(--danger); }
 button.icon { min-height: 32px; min-width: 32px; padding: 4px 8px; font-size: 14px; }
-button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-select, input {
-  font: inherit; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px;
-  background: #fff; color: var(--ink);
-}
-input[type=number] { width: 90px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+.pcard { overflow: hidden; }
 .empty { padding: 40px 20px; text-align: center; color: var(--muted); }
+.err { color: var(--danger); font-size: 13px; margin: 0; }
 
 /* Grade: lista à esquerda e Gantt à direita, linhas com a mesma altura */
-.wrap { overflow: auto; max-height: 72vh; -webkit-overflow-scrolling: touch; }
-.grid { display: block; min-width: 100%; }
+.pwrap { overflow: auto; max-height: 72vh; -webkit-overflow-scrolling: touch; }
+.pgrid { display: block; min-width: 100%; }
 .row { display: grid; grid-template-columns: var(--left) calc(var(--days) * var(--dw)); height: 36px; }
-.row.head { position: sticky; top: 0; z-index: 4; height: auto; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line); }
+.row.head { position: sticky; top: 0; z-index: 4; height: auto; background: var(--paper); border-bottom: 1px solid var(--line); }
 .row.sumrow .lcell .name { font-weight: 800; }
 .lcell {
   position: sticky; left: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 0 10px;
-  background: #fff; border-bottom: 1px solid var(--line); font-size: 13px; overflow: hidden;
+  background: var(--paper); border-bottom: 1px solid var(--line); font-size: 13px; overflow: hidden; color: var(--ink);
 }
-.row.head .lcell { font-size: 12px; color: var(--muted); font-weight: 700; padding: 8px 10px; background: rgba(255,255,255,.98); }
+.row.head .lcell { font-size: 12px; color: var(--muted); font-weight: 700; padding: 8px 10px; }
 .c-wbs { width: 52px; flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
 .c-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
 .c-name .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .c-name .label:hover { color: var(--accent); }
 .c-start { width: 86px; flex: none; font-variant-numeric: tabular-nums; }
-.c-dur { width: 58px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+.c-dur { width: 70px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
 .c-pct { width: 48px; flex: none; text-align: right; font-variant-numeric: tabular-nums; }
-.c-act { width: 96px; flex: none; display: flex; gap: 4px; justify-content: flex-end; }
+.c-act { width: 80px; flex: none; display: flex; gap: 4px; justify-content: flex-end; }
 .toggle { border: none; background: none; padding: 0; min-height: 0; width: 18px; box-shadow: none; color: var(--muted); }
 .rcell {
   position: relative; border-bottom: 1px solid var(--line);
@@ -76,26 +51,25 @@ input[type=number] { width: 90px; }
 .row.head .rcell { display: grid; grid-template-columns: repeat(var(--days), var(--dw)); background-image: none; padding: 0; }
 .dayh { text-align: center; font-size: 11px; color: var(--muted); padding: 6px 0 4px; border-left: 1px solid var(--line); line-height: 1.1; }
 .dayh b { display: block; font-size: 12px; color: var(--ink); }
-.dayh.we { background: rgba(20,30,60,.04); }
-.dayh.today { color: var(--late); }
+.dayh.we { background: var(--soft-blue); }
+.dayh.today { color: var(--danger); }
 .dayh .mon { display: block; font-size: 10px; color: var(--accent); font-weight: 800; text-transform: lowercase; }
-.rcell.we { background-color: rgba(20,30,60,.035); }
+.we-band { position: absolute; top: 0; bottom: 0; background: var(--soft-blue); opacity: .5; }
 .bar-t {
   position: absolute; top: 8px; height: 20px; border-radius: 7px; background: var(--accent);
-  box-shadow: 0 2px 6px rgba(59,108,246,.25); overflow: hidden; min-width: 6px; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,.25); overflow: hidden; min-width: 6px; cursor: pointer;
 }
 .bar-t .fill { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255,255,255,.35); }
-.bar-t.sum { top: 14px; height: 8px; border-radius: 3px; background: var(--sum); box-shadow: none; }
+.bar-t.sum { top: 14px; height: 8px; border-radius: 3px; background: var(--ink); box-shadow: none; }
 .bar-t.done { background: var(--done); }
-.bar-t.sum.done { background: var(--done); }
-.bar-t.ms { width: 14px; height: 14px; border-radius: 3px; top: 11px; transform: translateX(-7px) rotate(45deg); background: var(--accent); min-width: 0; box-shadow: none; }
-.today-line { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--late); opacity: .7; pointer-events: none; }
+.bar-t.ms { width: 14px; height: 14px; border-radius: 3px; top: 11px; transform: translateX(-7px) rotate(45deg); min-width: 0; box-shadow: none; }
+.today-line { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--danger); opacity: .8; pointer-events: none; }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: 12px; padding: 10px 14px; border-top: 1px solid var(--line); }
 .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -2px; margin-right: 5px; }
 
-/* Diálogo de atividade */
-dialog { border: none; border-radius: 18px; padding: 0; width: min(520px, calc(100vw - 24px)); box-shadow: 0 24px 60px rgba(20,30,60,.3); background: #fff; color: var(--ink); }
-dialog::backdrop { background: rgba(20,30,60,.35); }
+/* Diálogos no mesmo estilo dos modais do Planner */
+dialog { border: 1px solid var(--line); border-radius: 24px; padding: 0; width: min(520px, calc(100vw - 24px)); background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(4,8,24,.55); }
 .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px; border-bottom: 1px solid var(--line); }
 .dlg-head h2 { font-size: 17px; margin: 0; }
 .dlg-body { padding: 16px 18px; display: grid; gap: 12px; }
@@ -103,10 +77,7 @@ dialog::backdrop { background: rgba(20,30,60,.35); }
 .dlg-body .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .dlg-body .hint { font-size: 12px; color: var(--muted); margin: 0; font-weight: 400; }
 .dlg-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); }
-.dlg-foot .danger { margin-right: auto; color: var(--late); }
-.err { color: var(--late); font-size: 13px; margin: 0; }
-html.embedded .back { display: none; }
-html.embedded body { padding: 8px; }
+.dlg-foot .danger { margin-right: auto; color: var(--danger); }
 </style>
 </head>
 <body>
@@ -115,7 +86,7 @@ html.embedded body { padding: 8px; }
     <a class="back" href="../">← Início</a>
     <h1>Projetos</h1>
   </div>
-  <div class="bar">
+  <div class="tools">
     <select id="prj-select" aria-label="Projeto"></select>
     <button id="prj-new" type="button">Novo projeto</button>
     <button id="act-new" class="primary" type="button">+ Atividade</button>
@@ -128,9 +99,9 @@ html.embedded body { padding: 8px; }
   Entre primeiro no <a href="../planner/">Planner</a>. O login é compartilhado com esta página.
 </section>
 
-<section id="main" class="card" hidden>
-  <div class="wrap">
-    <div id="grid" class="grid"></div>
+<section id="main" class="card pcard" hidden>
+  <div class="pwrap">
+    <div id="grid" class="pgrid"></div>
   </div>
   <div class="legend">
     <span><i style="background:var(--accent)"></i>Atividade</span>
