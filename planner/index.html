@@ -1507,7 +1507,7 @@ html[data-device="iphone"] .kb-board, html[data-device="ipad"] .kb-board, html[d
           <div class="kb-head"><h2>Objetivos e projetos</h2><button id="goal-new" class="primary" type="button">+ Objetivo</button></div>
           <form id="goal-form" class="goal-form" hidden>
             <input id="goal-title" type="text" placeholder="Título do objetivo" aria-label="Título do objetivo" required>
-            <input id="goal-category" type="text" placeholder="Área da vida (ex.: Carreira, Saúde)" aria-label="Área da vida">
+            <select id="goal-category" aria-label="Área da vida"></select>
             <label>Data alvo <input id="goal-target" type="date"></label>
             <select id="goal-status" aria-label="Status">
               <option value="Draft">Rascunho</option>
@@ -2157,6 +2157,24 @@ html[data-device="iphone"] .kb-board, html[data-device="ipad"] .kb-board, html[d
     });
     return wrap;
   }
+  // Área da vida do objetivo usa o mesmo combo das categorias (grava o nome)
+  function fillGoalCategory(current) {
+    const sel = $("goal-category");
+    sel.textContent = "";
+    const none = document.createElement("option");
+    none.value = "";
+    none.textContent = "Sem área da vida";
+    sel.append(none);
+    const names = categories.map((c) => c.name);
+    if (current && !names.includes(current)) names.push(current); // mantém um valor antigo que não existe mais
+    names.forEach((name) => {
+      const o = document.createElement("option");
+      o.value = name;
+      o.textContent = name;
+      sel.append(o);
+    });
+    sel.value = current || "";
+  }
   function renderCategories() {
     const sel = $("ev-category");
     const current = sel.value;
@@ -2172,6 +2190,7 @@ html[data-device="iphone"] .kb-board, html[data-device="ipad"] .kb-board, html[d
       sel.append(o);
     });
     sel.value = current;
+    fillGoalCategory($("goal-category").value);
 
     const list = $("cat-list");
     list.textContent = "";
@@ -3907,7 +3926,7 @@ html[data-device="iphone"] .kb-board, html[data-device="ipad"] .kb-board, html[d
   function openGoalForm(g) {
     goalEditingId = g ? g.id : null;
     $("goal-title").value = g ? g.title : "";
-    $("goal-category").value = g ? (g.category || "") : "";
+    fillGoalCategory(g ? (g.category || "") : "");
     $("goal-target").value = g ? (g.target_date || "") : "";
     $("goal-status").value = g ? g.status : "Active";
     $("goal-form").hidden = false;
