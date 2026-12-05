@@ -1469,3 +1469,7 @@ html[data-device="iphone"] .kb-board, html[data-device="ipad"] .kb-board, html[d
 .imp-row input { margin-top: 4px; flex: 0 0 auto; }
 .imp-row small { color: var(--muted); }
 .imp-row.off { opacity: .5; cursor: default; }
+
+/* Rodapé com a versão da página */
+.app-foot { display: flex; justify-content: center; padding: 18px 0 8px; }
+.app-foot .status { font-size: 12px; color: var(--muted); }
