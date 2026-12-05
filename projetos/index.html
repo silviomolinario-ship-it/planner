@@ -138,6 +138,10 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
         <label>Dentro de<select id="act-parent"></select></label>
         <label>Depende de (predecessora)<select id="act-pred"></select></label>
       </div>
+      <div class="pair">
+        <label>Categoria<select id="act-cat"></select></label>
+        <label>Subcategoria<select id="act-sub"></select></label>
+      </div>
       <label>% concluído<input id="act-prog" type="number" min="0" max="100" step="5" value="0"></label>
       <p class="hint">A data de término é calculada. Se a predecessora terminar depois, esta atividade começa no dia seguinte a ela. Data alterada no Planner atualiza aqui.</p>
       <p id="act-err" class="err" hidden></p>
@@ -169,6 +173,8 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
   let acts = [];           // atividades do projeto selecionado
   const collapsed = new Set();
   let editingId = null;
+  let cats = [];   // categorias do Planner (mesmas do combo do planner)
+  let subs = [];   // subcategorias do Planner
 
   // ---------- datas (em dias inteiros, sem fuso) ----------
   const pad = (n) => String(n).padStart(2, "0");
@@ -276,6 +282,15 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
     sel.value = pid;
   }
 
+  async function loadCategories() {
+    const [c, s2] = await Promise.all([
+      sb.from("planner_categories").select("id,name"),
+      sb.from("planner_subcategories").select("id,name,category_id")
+    ]);
+    cats = c.error ? [] : (c.data || []);
+    subs = s2.error ? [] : (s2.data || []);
+  }
+
   async function loadActivities() {
     if (!pid) { acts = []; return; }
     const { data, error } = await sb.from("prj_activities").select("*").eq("project_id", pid).order("position", { ascending: true });
@@ -287,7 +302,7 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
   async function pullFromPlanner() {
     const linked = acts.filter((a) => a.planner_event_id);
     if (!linked.length) return;
-    const { data: evs, error: e1 } = await sb.from("planner_events").select("id,starts_on,title,project_label").in("id", linked.map((a) => a.planner_event_id));
+    const { data: evs, error: e1 } = await sb.from("planner_events").select("id,starts_on,title,project_label,category_id,subcategory_id").in("id", linked.map((a) => a.planner_event_id));
     if (e1) throw e1;
     const byEv = new Map((evs || []).map((e) => [e.id, e]));
     const { data: days, error: e2 } = await sb.from("planner_days").select("day,data");
@@ -303,6 +318,7 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
       a.plan_start = ev.starts_on;
       a.plan_title = ev.title;
       a.plan_label = ev.project_label || null;
+      a.plan_key = keyOf(ev.title, ev.project_label || null, ev.category_id || null, ev.subcategory_id || null);
       if (ev.starts_on && ev.starts_on !== a.start_date) a.start_date = ev.starts_on;
       if (done.has(a.planner_event_id)) a.progress = 100;
     }
@@ -315,6 +331,8 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
     return pj ? pj.name : null;
   }
 
+  function keyOf(title, label, cat, sub) { return JSON.stringify([title, label, cat || null, sub || null]); }
+
   async function pushToPlanner() {
     const { data: userData } = await sb.auth.getUser();
     const uid = userData && userData.user ? userData.user.id : user.id;
@@ -322,24 +340,27 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
       if (!isLeaf(a, acts) || !a.start_date) continue;
       const title = a.name;
       const label = projectLabel();
+      const cat = a.category_id || null;
+      const sub = a.subcategory_id || null;
+      const key = keyOf(title, label, cat, sub);
       if (a.planner_event_id) {
-        if (a.plan_start === a.start_date && a.plan_title === title && a.plan_label === label) continue;
-        const { error } = await sb.from("planner_events").update({ title, project_label: label, starts_on: a.start_date, ends_on: a.start_date }).eq("id", a.planner_event_id);
+        if (a.plan_start === a.start_date && a.plan_key === key) continue;
+        const { error } = await sb.from("planner_events").update({
+          title, project_label: label, category_id: cat, subcategory_id: sub, starts_on: a.start_date, ends_on: a.start_date
+        }).eq("id", a.planner_event_id);
         if (error) throw error;
         a.plan_start = a.start_date;
-        a.plan_title = title;
-        a.plan_label = label;
+        a.plan_key = key;
       } else {
         const { data, error } = await sb.from("planner_events").insert({
           user_id: uid, title, project_label: label, start_time: "09:00", end_time: null, repeat_rule: "none",
-          starts_on: a.start_date, ends_on: a.start_date, kind: "tarefa", category_id: null,
-          subcategory_id: null, is_priority: false, priority_level: null, activity_id: a.id
+          starts_on: a.start_date, ends_on: a.start_date, kind: "tarefa", category_id: cat,
+          subcategory_id: sub, is_priority: false, priority_level: null, activity_id: a.id
         }).select("id").single();
         if (error) throw error;
         a.planner_event_id = data.id;
         a.plan_start = a.start_date;
-        a.plan_title = title;
-        a.plan_label = label;
+        a.plan_key = key;
       }
     }
   }
@@ -350,7 +371,8 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
     const rows = acts.map((a) => ({
       id: a.id, project_id: pid, user_id: uid, parent_id: a.parent_id || null, position: a.position,
       name: a.name, start_date: a.start_date, end_date: a.end_date, duration_days: a.duration_days,
-      progress: a.progress || 0, predecessor_id: a.predecessor_id || null, planner_event_id: a.planner_event_id || null
+      progress: a.progress || 0, predecessor_id: a.predecessor_id || null, planner_event_id: a.planner_event_id || null,
+      category_id: a.category_id || null, subcategory_id: a.subcategory_id || null
     }));
     if (!rows.length) return;
     const { error } = await sb.from("prj_activities").upsert(rows, { onConflict: "id" });
@@ -362,6 +384,7 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
     try {
       setStatus("Sincronizando…");
       await loadProjects();
+      await loadCategories();
       await loadActivities();
       if (!pid) { render(); setStatus("Crie o primeiro projeto."); return; }
       await pullFromPlanner();
@@ -525,6 +548,41 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
     sel.value = selectedPred || "";
   }
 
+  function fillCatOptions(selectedCat, selectedSub) {
+    const sel = $("act-cat");
+    sel.textContent = "";
+    const none = document.createElement("option");
+    none.value = "";
+    none.textContent = "Sem categoria";
+    sel.appendChild(none);
+    cats.forEach((c) => {
+      const o = document.createElement("option");
+      o.value = c.id;
+      o.textContent = c.name;
+      sel.appendChild(o);
+    });
+    sel.value = selectedCat || "";
+    fillSubOptions(selectedSub);
+  }
+
+  function fillSubOptions(selectedSub) {
+    const sel = $("act-sub");
+    const cat = $("act-cat").value;
+    sel.textContent = "";
+    const none = document.createElement("option");
+    none.value = "";
+    none.textContent = "Sem subcategoria";
+    sel.appendChild(none);
+    subs.filter((x) => x.category_id === cat).forEach((x) => {
+      const o = document.createElement("option");
+      o.value = x.id;
+      o.textContent = x.name;
+      sel.appendChild(o);
+    });
+    sel.value = selectedSub || "";
+  }
+  $("act-cat").addEventListener("change", () => fillSubOptions(""));
+
   function openActivity(id, parentId) {
     editingId = id || null;
     const a = id ? acts.find((x) => x.id === id) : null;
@@ -535,6 +593,7 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
     $("act-prog").value = a ? (a.progress || 0) : 0;
     fillParentOptions(a ? a.parent_id : (parentId || ""), id);
     fillPredOptions(a ? a.predecessor_id : "", id);
+    fillCatOptions(a ? a.category_id : "", a ? a.subcategory_id : "");
     $("act-err").hidden = true;
     $("act-del").hidden = !a;
     $("dlg-act").showModal();
@@ -548,6 +607,8 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
     const dur = parseInt($("act-dur").value, 10);
     const parent = $("act-parent").value || null;
     const pred = $("act-pred").value || null;
+    const cat = $("act-cat").value || null;
+    const sub = $("act-sub").value || null;
     const prog = Math.max(0, Math.min(100, parseInt($("act-prog").value, 10) || 0));
     const errBox = $("act-err");
     if (!name || !start || isNaN(dur) || dur < 0) { errBox.textContent = "Preencha nome, início e duração."; errBox.hidden = false; return; }
@@ -557,7 +618,8 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
       // Grava direto no banco: o refresh recarrega as atividades a partir dele
       if (editingId) {
         const { error } = await sb.from("prj_activities").update({
-          name, start_date: start, duration_days: dur, parent_id: parent, predecessor_id: pred, progress: prog
+          name, start_date: start, duration_days: dur, parent_id: parent, predecessor_id: pred, progress: prog,
+          category_id: cat, subcategory_id: sub
         }).eq("id", editingId);
         if (error) throw error;
       } else {
@@ -567,7 +629,7 @@ dialog::backdrop { background: rgba(4,8,24,.55); }
         const uid = userData && userData.user ? userData.user.id : user.id;
         const { error } = await sb.from("prj_activities").insert({
           project_id: pid, user_id: uid, name, start_date: start, duration_days: dur,
-          parent_id: parent, predecessor_id: pred, progress: prog, position: pos
+          parent_id: parent, predecessor_id: pred, progress: prog, position: pos, category_id: cat, subcategory_id: sub
         });
         if (error) throw error;
       }
