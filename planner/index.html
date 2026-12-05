@@ -40,6 +40,7 @@
       </label>
       <button id="next" type="button" aria-label="Próximo dia">›</button>
       <button id="today" type="button">Hoje</button>
+      <button type="button" class="tool-icon" data-toggle="lembretes" aria-pressed="false" title="Lembretes" aria-label="Lembretes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button><button type="button" class="tool-icon" data-toggle="notas" aria-pressed="false" title="Notas" aria-label="Notas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg></button><button type="button" class="tool-icon open-cats-btn" title="Categorias" aria-label="Categorias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></button>
       <span class="spacer"></span>
       <span id="status" class="status" role="status"></span>
       <span class="status" title="versão desta página">v.2026-11-27-1440</span>
@@ -65,9 +66,6 @@
     </nav>
       </div>
     </header>
-
-
-    <div class="tools-row agenda-tools" role="group" aria-label="Atalhos"><button type="button" data-toggle="lembretes" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Lembretes</span></button><button type="button" data-toggle="notas" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg><span>Notas</span></button><button type="button" class="open-cats-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span>Categorias</span></button></div>
     <div class="grid">
       <section class="hours" aria-label="Horários">
         <div class="hour"><time>00:00</time><input data-field="h00" aria-label="00:00"></div>
@@ -103,7 +101,6 @@
         </section>
         <section class="card compromissos" data-panel="tarefas" hidden>
           <h2>Tarefas</h2>
-          <div class="tools-row" role="group" aria-label="Atalhos"><button type="button" data-toggle="lembretes" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Lembretes</span></button><button type="button" data-toggle="notas" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg><span>Notas</span></button><button type="button" class="open-cats-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span>Categorias</span></button></div>
           <div class="task-filter" role="group" aria-label="Filtrar tarefas">
             <button type="button" data-filter="todas" aria-pressed="true">Todas</button>
             <button type="button" data-filter="ativas" aria-pressed="false">Ativas</button>
@@ -144,7 +141,6 @@
         </section>
         <section class="card kanban-card" data-panel="kanban" hidden>
           <div class="kb-head"><h2>Kanban do dia</h2><div class="kb-head-actions"><select id="kb-sort" aria-label="Ordenar cards dentro das colunas"><option value="manual">Ordem manual</option><option value="horario">Por horário</option><option value="prioridade">Por prioridade</option><option value="titulo">Por título</option></select><button id="kb-new" class="primary" type="button">+ Nova tarefa</button></div></div>
-          <div class="tools-row" role="group" aria-label="Atalhos"><button type="button" data-toggle="lembretes" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Lembretes</span></button><button type="button" data-toggle="notas" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg><span>Notas</span></button><button type="button" class="open-cats-btn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span>Categorias</span></button></div>
           <div id="kb-kpis" class="kb-kpis"></div>
           <div id="kb-board" class="kb-board"></div>
         </section>
@@ -2128,7 +2124,6 @@
     // Com painel aberto, a agenda some e o painel ocupa a tela; fechado o último, a agenda volta
     const panelsOpen = openPanels.length > 0;
     document.querySelector(".hours").style.display = panelsOpen ? "none" : "";
-    document.querySelector(".agenda-tools").style.display = panelsOpen ? "none" : "";
     document.querySelector(".grid").classList.add("solo");
     $("show-agenda").setAttribute("aria-pressed", String(!panelsOpen));
   }
