@@ -8,7 +8,7 @@
 <title>Planner Diário</title>
 <script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="../assets/tema.css?v=2026-12-06-0840">
+<link rel="stylesheet" href="../assets/tema.css?v=2026-12-06-0848">
 
 <main>
   <section id="auth" hidden>
@@ -106,6 +106,7 @@
             <button id="open-task-modal" class="primary" type="button">Nova tarefa</button>
             <button id="imp-open" type="button">Importar agenda (.json)</button>
             <button id="ai-prio" type="button">Priorizar com IA</button>
+            <button id="reorg-open" type="button">Reorganizar horários</button>
             <input id="imp-file" type="file" accept=".json,application/json" hidden>
           </div>
           <div id="events-list"></div>
@@ -163,7 +164,7 @@
         </section>
       </div>
     </div>
-    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-06-0840</span></footer>
+    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-06-0848</span></footer>
   </section>
 
   <section id="cats-screen" hidden>
@@ -220,6 +221,14 @@
     <p class="hint" id="ai-info"></p>
     <div id="ai-list" class="imp-list"></div>
     <div class="modal-actions"><button type="button" class="ghost" data-close="modal-ai">Fechar</button><button type="button" class="primary" id="ai-apply">Aplicar prioridades</button></div>
+  </div>
+</div>
+<div id="modal-reorg" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-reorg-title">
+    <div class="modal-head"><h2 id="modal-reorg-title">Reorganizar horários</h2><button type="button" class="modal-close" data-close="modal-reorg" aria-label="Fechar">×</button></div>
+    <p class="hint" id="reorg-info"></p>
+    <div id="reorg-list" class="imp-list"></div>
+    <div class="modal-actions"><button type="button" class="ghost" data-close="modal-reorg">Cancelar</button><button type="button" class="primary" id="reorg-apply">Aplicar horários</button></div>
   </div>
 </div>
 <div id="modal-tarefa" class="modal" hidden>
@@ -1881,6 +1890,97 @@
       setStatus(aiSuggestion.length + " prioridades aplicadas.");
     } catch (err) {
       setStatus("Não foi possível aplicar as prioridades");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ---------- Reorganizar horários das tarefas (sem reuniões) ----------
+  const REORG_START = 8 * 60, REORG_END = 18 * 60, REORG_DEFAULT_MIN = 30;
+  const RANK = { urgente: 0, importante: 1, normal: 2 };
+  const hmToMin = (hm) => { const [h, m] = String(hm || "00:00").slice(0, 5).split(":").map(Number); return h * 60 + m; };
+  const minToHm = (n) => String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0");
+  let reorgPlan = [];
+  $("reorg-open").addEventListener("click", () => {
+    const day = currentDay;
+    const dayEvs = eventsOnDay(day);
+    // Ocupado: reuniões (fixas) e tarefas concluídas
+    const busy = [];
+    dayEvs.forEach((ev) => {
+      if (!ev.start_time) return;
+      const isMeet = ev.kind === "reuniao";
+      if (isMeet || isDoneOnDay(day, ev)) {
+        const st = hmToMin(ev.start_time);
+        const en = ev.end_time ? hmToMin(ev.end_time) : st + REORG_DEFAULT_MIN;
+        busy.push([st, Math.max(en, st + 1)]);
+      }
+    });
+    const movable = dayEvs.filter((ev) => ev.kind !== "reuniao" && ev.repeat_rule === "none" && !isDoneOnDay(day, ev) && ev.start_time);
+    if (!movable.length) { setStatus("Não há tarefas para reorganizar neste dia"); return; }
+    movable.sort((a, b) => {
+      const ra = a.is_priority ? (RANK[a.priority_level] ?? 3) : 3;
+      const rb = b.is_priority ? (RANK[b.priority_level] ?? 3) : 3;
+      return ra - rb || hmToMin(a.start_time) - hmToMin(b.start_time);
+    });
+    reorgPlan = [];
+    for (const ev of movable) {
+      const dur = ev.end_time ? Math.max(hmToMin(ev.end_time) - hmToMin(ev.start_time), 5) : REORG_DEFAULT_MIN;
+      let placed = null;
+      for (let t = REORG_START; t + dur <= REORG_END; t += 5) {
+        const clash = busy.find(([a, b]) => t < b && t + dur > a);
+        if (!clash) { placed = t; break; }
+        // pula para o fim do bloco que colidiu
+        t = clash[1] - 5;
+      }
+      const oldSt = hmToMin(ev.start_time);
+      const oldEn = ev.end_time ? hmToMin(ev.end_time) : oldSt + REORG_DEFAULT_MIN;
+      if (placed === null) {
+        reorgPlan.push({ ev, from: [oldSt, oldEn], to: null, skip: "sem espaço livre" });
+        busy.push([oldSt, Math.max(oldEn, oldSt + 1)]);
+      } else {
+        reorgPlan.push({ ev, from: [oldSt, oldEn], to: [placed, placed + dur], skip: null });
+        busy.push([placed, placed + dur]);
+      }
+    }
+    const list = $("reorg-list");
+    list.innerHTML = "";
+    reorgPlan.forEach((item, i) => {
+      const row = document.createElement("label");
+      row.className = "imp-row" + (item.skip ? " off" : "");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.dataset.idx = String(i);
+      cb.checked = !item.skip && !(item.to && item.to[0] === item.from[0]);
+      cb.disabled = !!item.skip || !(item.to && item.to[0] !== item.from[0]);
+      const txt = document.createElement("span");
+      const b = document.createElement("b");
+      b.textContent = item.ev.title;
+      const small = document.createElement("small");
+      const de = minToHm(item.from[0]) + "–" + minToHm(item.from[1]);
+      small.textContent = item.skip ? de + " · " + item.skip : (item.to[0] === item.from[0] ? de + " · já está no lugar certo" : de + " → " + minToHm(item.to[0]) + "–" + minToHm(item.to[1]));
+      txt.append(b, document.createElement("br"), small);
+      row.append(cb, txt);
+      list.append(row);
+    });
+    const moves = reorgPlan.filter((x) => x.to && x.to[0] !== x.from[0]).length;
+    $("reorg-info").textContent = "Reuniões ficam como estão. " + moves + (moves === 1 ? " tarefa será movida." : " tarefas serão movidas.") + " Desmarque as que não quiser alterar.";
+    openModal("modal-reorg");
+  });
+  $("reorg-apply").addEventListener("click", async () => {
+    const picked = [...document.querySelectorAll("#reorg-list input[type=checkbox]:checked")].map((c) => reorgPlan[Number(c.dataset.idx)]).filter((x) => x && x.to);
+    if (!picked.length) { setStatus("Nenhuma tarefa marcada"); return; }
+    const btn = $("reorg-apply");
+    btn.disabled = true;
+    try {
+      for (const it of picked) {
+        const { error } = await sb.from("planner_events").update({ start_time: minToHm(it.to[0]), end_time: minToHm(it.to[1]) }).eq("id", it.ev.id);
+        if (error) throw error;
+      }
+      closeModal("modal-reorg");
+      await loadEvents();
+      setStatus(picked.length + (picked.length === 1 ? " tarefa reorganizada." : " tarefas reorganizadas."));
+    } catch (err) {
+      setStatus("Não foi possível reorganizar os horários");
     } finally {
       btn.disabled = false;
     }
