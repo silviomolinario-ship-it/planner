@@ -8,7 +8,7 @@
 <title>Planner Diário</title>
 <script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="../assets/tema.css?v=2026-12-05-2036">
+<link rel="stylesheet" href="../assets/tema.css?v=2026-12-05-2123">
 
 <main>
   <section id="auth" hidden>
@@ -162,7 +162,7 @@
         </section>
       </div>
     </div>
-    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-05-2036</span></footer>
+    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-05-2123</span></footer>
   </section>
 
   <section id="cats-screen" hidden>
@@ -584,7 +584,7 @@
     const label = document.createElement("span");
     label.textContent = (catLabel(ev) ? catLabel(ev) + " · " : "") +(ev.kind === "reuniao" && !/reuni/i.test(catLabel(ev)) ? "Reunião · " : "") +(ev.is_priority ? LEVELS[ev.priority_level].label + " · " : "") + timeRange(ev.start_time, ev.end_time) + "  " + ev.title;
     const cat = catById(ev.category_id);
-    if (cat) wrap.style.borderLeftColor = cat.color;
+    wrap.style.borderLeftColor = evColor(ev);
     wrap.append(cb, label);
     if (doneEvents[ev.id]) {
       const badge = document.createElement("i");
@@ -601,7 +601,7 @@
     row.dataset.id = ev.id;
     row.className = "event-row" + (doneEvents[ev.id] ? " done" : "");
     const corCat = catById(ev.category_id);
-    row.style.setProperty("--cat", corCat ? corCat.color : "#c5cde0");
+    row.style.setProperty("--cat", evColor(ev, "#c5cde0"));
 
     const cb = document.createElement("input");
     cb.type = "checkbox";
@@ -961,6 +961,24 @@
       sel.append(o);
     });
     sel.value = current;
+  }
+  // Cor do item: pela subcategoria (cores fixas) ou, se não houver, pela cor da categoria
+  const SUB_COLORS = {
+    "planejamento": "#2f6fdb",        // azul
+    "execucao": "#1f9d55",            // verde
+    "reuniao": "#ff6a13",             // laranja
+    "gestao": "#7d5aa6",              // lilás escuro
+    "desenvolvimento time": "#b8860b",// amarelo escuro
+    "fup": "#0f6b4b"                  // verde escuro
+  };
+  function evColor(ev, fallback) {
+    const s = subcats.find((x) => x.id === ev.subcategory_id);
+    if (s) {
+      const k = String(s.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+      if (SUB_COLORS[k]) return SUB_COLORS[k];
+    }
+    const c = catById(ev.category_id);
+    return c ? c.color : (fallback || "#7dd3fc");
   }
   function catLabel(ev) {
     const c = catById(ev.category_id);
@@ -3027,7 +3045,7 @@
           const isD = isDoneOnDay(day, ev);
           it.className = "wk-item" + (isD ? " done" : "");
           const cat = catById(ev.category_id);
-          it.style.setProperty("--cat", cat ? cat.color : "#7dd3fc");
+          it.style.setProperty("--cat", evColor(ev));
           const chk = document.createElement("input");
           chk.type = "checkbox";
           chk.className = "wk-check";
@@ -3045,7 +3063,7 @@
             const wcat = document.createElement("span");
             wcat.className = "wk-cat";
             wcat.textContent = lbl;
-            if (cat) wcat.style.color = cat.color;
+            wcat.style.color = evColor(ev);
             wbody.append(wcat);
           }
           wbody.append(tm, document.createTextNode(ev.title));
@@ -3083,7 +3101,7 @@
           const isD = isDoneOnDay(day, ev);
           chip.className = "mo-chip" + (isD ? " done" : "");
           const cat = catById(ev.category_id);
-          chip.style.setProperty("--cat", cat ? cat.color : "#7dd3fc");
+          chip.style.setProperty("--cat", evColor(ev));
           chip.textContent = ev.start_time.slice(0, 5) + " " + ev.title;
           cell.append(chip);
         });
@@ -3153,7 +3171,7 @@
     const card = document.createElement("article");
     card.className = "kb-card";
     const cat = catById(ev.category_id);
-    card.style.setProperty("--cat", cat ? cat.color : "#7dd3fc");
+    card.style.setProperty("--cat", evColor(ev));
     const grip = document.createElement("span");
     grip.className = "kb-grip";
     grip.textContent = "⠿";
