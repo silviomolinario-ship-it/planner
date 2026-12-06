@@ -8,7 +8,7 @@
 <title>Planner Diário</title>
 <script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="../assets/tema.css?v=2026-12-06-0923">
+<link rel="stylesheet" href="../assets/tema.css?v=2026-12-06-0930">
 
 <main>
   <section id="auth" hidden>
@@ -106,7 +106,7 @@
             <button id="open-task-modal" class="primary" type="button">Nova tarefa</button>
             <button id="imp-open" type="button">Importar agenda (.json)</button>
             <button id="ai-prio" type="button">Priorizar com IA</button>
-            <button id="reorg-open" type="button">Reorganizar horários</button>
+            <button id="reorg-open" class="reorg-btn" type="button">Reorganizar horários</button>
             <input id="imp-file" type="file" accept=".json,application/json" hidden>
           </div>
           <div id="events-list"></div>
@@ -142,7 +142,7 @@
           <div id="per-body-mes" class="month-grid"></div>
         </section>
         <section class="card kanban-card" data-panel="kanban" hidden>
-          <div class="kb-head"><h2>Kanban do dia</h2><div class="kb-head-actions"><select id="kb-sort" aria-label="Ordenar cards dentro das colunas"><option value="manual">Ordem manual</option><option value="horario">Por horário</option><option value="prioridade">Por prioridade</option><option value="titulo">Por título</option></select><button id="kb-new" class="primary" type="button">+ Nova tarefa</button></div></div>
+          <div class="kb-head"><h2>Kanban do dia</h2><div class="kb-head-actions"><button type="button" class="reorg-btn" title="Reorganizar horários">Reorganizar horários</button><select id="kb-sort" aria-label="Ordenar cards dentro das colunas"><option value="manual">Ordem manual</option><option value="horario">Por horário</option><option value="prioridade">Por prioridade</option><option value="titulo">Por título</option></select><button id="kb-new" class="primary" type="button">+ Nova tarefa</button></div></div>
           <div id="kb-kpis" class="kb-kpis"></div>
           <div id="kb-board" class="kb-board"></div>
         </section>
@@ -164,7 +164,7 @@
         </section>
       </div>
     </div>
-    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-06-0923</span></footer>
+    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-06-0930</span></footer>
   </section>
 
   <section id="cats-screen" hidden>
@@ -1901,7 +1901,7 @@
   const hmToMin = (hm) => { const [h, m] = String(hm || "00:00").slice(0, 5).split(":").map(Number); return h * 60 + m; };
   const minToHm = (n) => String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0");
   let reorgPlan = [];
-  $("reorg-open").addEventListener("click", () => {
+  document.querySelectorAll(".reorg-btn").forEach((b) => b.addEventListener("click", () => {
     const day = currentDay;
     const dayEvs = eventsOnDay(day);
     // Ocupado: reuniões (fixas) e tarefas concluídas
@@ -1965,7 +1965,7 @@
     const moves = reorgPlan.filter((x) => x.to && x.to[0] !== x.from[0]).length;
     $("reorg-info").textContent = "Reuniões ficam como estão. " + moves + (moves === 1 ? " tarefa será movida." : " tarefas serão movidas.") + " Desmarque as que não quiser alterar.";
     openModal("modal-reorg");
-  });
+  }));
   $("reorg-apply").addEventListener("click", async () => {
     const picked = [...document.querySelectorAll("#reorg-list input[type=checkbox]:checked")].map((c) => reorgPlan[Number(c.dataset.idx)]).filter((x) => x && x.to);
     if (!picked.length) { setStatus("Nenhuma tarefa marcada"); return; }
