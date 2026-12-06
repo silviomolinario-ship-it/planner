@@ -8,7 +8,7 @@
 <title>Planner Diário</title>
 <script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="../assets/tema.css?v=2026-12-05-2123">
+<link rel="stylesheet" href="../assets/tema.css?v=2026-12-05-2204">
 
 <main>
   <section id="auth" hidden>
@@ -162,7 +162,7 @@
         </section>
       </div>
     </div>
-    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-05-2123</span></footer>
+    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-05-2204</span></footer>
   </section>
 
   <section id="cats-screen" hidden>
@@ -1678,13 +1678,16 @@
       const t = document.createElement("b");
       t.textContent = r.titulo || "(sem título)";
       const meta = document.createElement("small");
-      meta.textContent = [brDate(r.data), r.dia_semana, (r.inicio || "") + (r.fim ? "–" + r.fim : ""), off ? "cancelada" : r.status, r.local].filter(Boolean).join(" · ");
+      meta.textContent = impState.kind === "atividade"
+        ? ["1ª " + brDate(r.primeira_ocorrencia) + (r.dia_semana ? " · " + r.dia_semana : ""), (r.recorrencia || "") + " até " + brDate(r.fim_acao), (r.hora || "") + (r.duracao_min ? " · " + r.duracao_min + " min" : ""), r.marco, r.responsavel].filter(Boolean).join(" · ")
+        : [brDate(r.data), r.dia_semana, (r.inicio || "") + (r.fim ? "–" + r.fim : ""), off ? "cancelada" : r.status, r.local].filter(Boolean).join(" · ");
       txt.append(t, document.createElement("br"), meta);
       row.append(cb, txt);
       list.append(row);
     });
     const n = impState.items.length;
-    $("imp-info").textContent = (info && info.fonte ? info.fonte + ". " : "") + n + (n === 1 ? " reunião encontrada." : " reuniões encontradas.") + " Marque as que quer transformar em tarefas (categoria Fiserv, subcategoria Reunião).";
+    const isA = impState.kind === "atividade";
+    $("imp-info").textContent = (info && info.fonte ? info.fonte + ". " : "") + n + (isA ? (n === 1 ? " atividade encontrada." : " atividades encontradas.") : (n === 1 ? " reunião encontrada." : " reuniões encontradas.")) + " Marque as que quer criar (categoria Fiserv, subcategoria " + (isA ? "Gestão" : "Reunião") + ").";
   }
   $("imp-open").addEventListener("click", () => $("imp-file").click());
   $("imp-file").addEventListener("change", async (e) => {
@@ -1693,12 +1696,16 @@
     if (!file) return;
     let data;
     try { data = JSON.parse(await file.text()); } catch (err) { setStatus("Arquivo não é um JSON válido"); return; }
-    const list = Array.isArray(data && data.reunioes) ? data.reunioes : [];
-    const valid = list.filter((r) => r && typeof r === "object" && r.titulo && r.data);
-    if (!valid.length) { setStatus("O arquivo não tem reuniões com título e data"); return; }
+    const isAtiv = Array.isArray(data && data.atividades);
+    const list = isAtiv ? data.atividades : (Array.isArray(data && data.reunioes) ? data.reunioes : []);
+    const valid = isAtiv
+      ? list.filter((a) => a && typeof a === "object" && a.titulo && a.primeira_ocorrencia && a.fim_acao)
+      : list.filter((r) => r && typeof r === "object" && r.titulo && r.data);
+    if (!valid.length) { setStatus("O arquivo não tem itens com título e datas"); return; }
+    impState.kind = isAtiv ? "atividade" : "reuniao";
     impState.items = valid;
     renderImport(data);
-    openModal("modal-import");
+    openModal("modal-import", isAtiv ? "Importar atividades" : "Importar reuniões");
   });
   $("imp-all").addEventListener("click", () => {
     const boxes = [...document.querySelectorAll("#imp-list input[type=checkbox]:not(:disabled)")];
@@ -1727,6 +1734,7 @@
     if (!sub) throw new Error("subcategoria");
     return sub;
   }
+  const addMin = (hm, n) => { const [h, m] = String(hm || "00:00").split(":").map(Number); const t = h * 60 + m + (Number(n) || 0); return String(Math.floor(t / 60) % 24).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
   async function importPicked(prefix, btnId) {
     const picked = [...document.querySelectorAll("#imp-list input[type=checkbox]:checked")].map((c) => impState.items[Number(c.dataset.idx)]);
     if (!picked.length) { setStatus("Marque ao menos uma reunião"); return; }
@@ -1735,6 +1743,34 @@
     try {
       const { data: userData } = await sb.auth.getUser();
       const cat = await ensureCategory("Fiserv");
+      if (impState.kind === "atividade") {
+        // Atividades recorrentes: uma série por atividade, do primeiro dia até fim_acao
+        const sub = await ensureSubcategory(cat, "Gestão");
+        let total = 0;
+        for (const r of picked) {
+          const fields = {
+            user_id: userData.user.id,
+            title: (prefix || "") + r.titulo,
+            start_time: r.hora || "00:00",
+            end_time: r.duracao_min ? addMin(r.hora, r.duracao_min) : null,
+            repeat_rule: "weekly",
+            starts_on: r.primeira_ocorrencia,
+            ends_on: r.fim_acao,
+            kind: "tarefa",
+            category_id: cat.id,
+            subcategory_id: sub.id,
+            is_priority: false,
+            priority_level: null
+          };
+          const res = await createSeries(fields, r.primeira_ocorrencia, r.fim_acao, false);
+          total += res.count;
+        }
+        closeModal("modal-import");
+        changeDay(picked[0].primeira_ocorrencia);
+        await loadEvents();
+        setStatus(total + (total === 1 ? " tarefa criada" : " tarefas criadas") + " a partir de " + picked.length + (picked.length === 1 ? " atividade" : " atividades") + ".");
+        return;
+      }
       const sub = await ensureSubcategory(cat, "Reunião");
       const rows = picked.map((r) => ({
         user_id: userData.user.id,
