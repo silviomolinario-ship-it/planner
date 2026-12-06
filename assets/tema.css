@@ -1481,3 +1481,8 @@ html[data-device="iphone"] .kb-board, html[data-device="ipad"] .kb-board, html[d
 
 /* Semana: categoria › subcategoria no item, na cor da categoria */
 .wk-item .wk-cat { display: block; font-size: 11px; font-weight: 700; line-height: 1.2; margin-bottom: 1px; }
+
+/* Cabeçalho do Kanban: botões e ordenação na mesma linha */
+.kb-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.kb-head-actions { flex-wrap: nowrap; }
+.kb-head-actions select { width: auto; }
