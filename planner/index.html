@@ -8,7 +8,7 @@
 <title>Planner Diário</title>
 <script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="../assets/tema.css?v=2026-12-06-0848">
+<link rel="stylesheet" href="../assets/tema.css?v=2026-12-06-0923">
 
 <main>
   <section id="auth" hidden>
@@ -164,7 +164,7 @@
         </section>
       </div>
     </div>
-    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-06-0848</span></footer>
+    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-06-0923</span></footer>
   </section>
 
   <section id="cats-screen" hidden>
@@ -1896,7 +1896,7 @@
   });
 
   // ---------- Reorganizar horários das tarefas (sem reuniões) ----------
-  const REORG_START = 8 * 60, REORG_END = 18 * 60, REORG_DEFAULT_MIN = 30;
+  const REORG_START = 9 * 60, REORG_END = 18 * 60, REORG_DEFAULT_MIN = 30;
   const RANK = { urgente: 0, importante: 1, normal: 2 };
   const hmToMin = (hm) => { const [h, m] = String(hm || "00:00").slice(0, 5).split(":").map(Number); return h * 60 + m; };
   const minToHm = (n) => String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0");
