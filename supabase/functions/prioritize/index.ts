@@ -42,7 +42,10 @@ Deno.serve(async (req) => {
         messages: [{ role: "user", content: "Data: " + (body.data || "") + "\nTarefas:\n" + JSON.stringify(tarefas) }],
       }),
     });
-    if (!resp.ok) return json({ erro: "Falha na API do Claude (" + resp.status + ")" }, 502);
+    if (!resp.ok) {
+      const detalhe = (await resp.text()).slice(0, 300);
+      return json({ erro: "Falha na API do Claude (" + resp.status + "): " + detalhe }, 502);
+    }
     const out = await resp.json();
     const text = (out.content || []).map((c) => c.text || "").join("");
     const match = text.match(/\{[\s\S]*\}/);
