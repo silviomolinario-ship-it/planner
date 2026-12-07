@@ -1486,3 +1486,10 @@ html[data-device="iphone"] .kb-board, html[data-device="ipad"] .kb-board, html[d
 .kb-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .kb-head-actions { flex-wrap: nowrap; }
 .kb-head-actions select { width: auto; }
+
+/* Formulário simples dentro de modais (exportar) */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 12px; }
+.form-grid label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.form-grid label.check { display: flex; align-items: center; gap: 8px; }
+.form-grid input, .form-grid select { min-height: 38px; padding: 6px 10px; border-radius: 10px; }
+@media (max-width: 480px) { .form-grid { grid-template-columns: 1fr; } }

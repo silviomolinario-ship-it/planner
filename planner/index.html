@@ -8,7 +8,7 @@
 <title>Planner Diário</title>
 <script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="../assets/tema.css?v=2026-12-06-1017">
+<link rel="stylesheet" href="../assets/tema.css?v=2026-12-07-0952">
 
 <main>
   <section id="auth" hidden>
@@ -43,6 +43,7 @@
       <button type="button" class="tool-icon tool-icon-agenda" aria-pressed="true" title="Agenda" aria-label="Agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button><button type="button" class="tool-icon" data-toggle="tarefas" aria-pressed="false" title="Tarefas" aria-label="Tarefas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></button><button type="button" class="tool-icon" data-toggle="kanban" aria-pressed="false" title="Kanban" aria-label="Kanban"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="10" rx="1"/><rect x="17" y="4" width="4" height="13" rx="1"/></svg></button>
       <button type="button" class="tool-icon" data-toggle="lembretes" aria-pressed="false" title="Lembretes" aria-label="Lembretes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></button><button type="button" class="tool-icon" data-toggle="notas" aria-pressed="false" title="Notas" aria-label="Notas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg></button><button type="button" class="tool-icon open-cats-btn" title="Categorias" aria-label="Categorias"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></button>
       <button type="button" class="tool-icon" data-toggle="semana" aria-pressed="false" title="Semana" aria-label="Semana"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2"/></svg></button><button type="button" class="tool-icon" data-toggle="mes" aria-pressed="false" title="Mês" aria-label="Mês"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><circle cx="8" cy="14" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="16" cy="14" r="1"/><circle cx="8" cy="18" r="1"/><circle cx="12" cy="18" r="1"/></svg></button><button type="button" class="tool-icon" id="open-dash" title="Relatório" aria-label="Relatório"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></button>
+      <button type="button" class="tool-icon" id="export-open" title="Exportar" aria-label="Exportar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></button>
       <span class="spacer"></span>
       <span id="status" class="status" role="status"></span>
       <span class="status" id="device-info" title="dispositivo que está acessando"></span>
@@ -164,7 +165,7 @@
         </section>
       </div>
     </div>
-    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-06-1017</span></footer>
+    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-07-0952</span></footer>
   </section>
 
   <section id="cats-screen" hidden>
@@ -229,6 +230,26 @@
     <p class="hint" id="reorg-info"></p>
     <div id="reorg-list" class="imp-list"></div>
     <div class="modal-actions"><button type="button" class="ghost" data-close="modal-reorg">Cancelar</button><button type="button" class="primary" id="reorg-apply">Aplicar horários</button></div>
+  </div>
+</div>
+<div id="modal-export" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-export-title">
+    <div class="modal-head"><h2 id="modal-export-title">Exportar</h2><button type="button" class="modal-close" data-close="modal-export" aria-label="Fechar">×</button></div>
+    <p class="hint">Exporta tarefas e reuniões do período (inclui recorrências já expandidas).</p>
+    <div class="form-grid">
+      <label>De <input id="exp-from" type="date"></label>
+      <label>Até <input id="exp-to" type="date"></label>
+    </div>
+    <div class="task-filter" role="group" aria-label="Período rápido">
+      <button type="button" data-exp-preset="dia">Dia atual</button>
+      <button type="button" data-exp-preset="semana">Semana</button>
+      <button type="button" data-exp-preset="mes">Mês</button>
+    </div>
+    <div class="form-grid">
+      <label>Formato <select id="exp-format"><option value="csv">CSV (abre no Excel)</option><option value="json">JSON</option></select></label>
+      <label class="check"><input id="exp-done" type="checkbox" checked> Incluir concluídas</label>
+    </div>
+    <div class="modal-actions"><button type="button" class="ghost" data-close="modal-export">Cancelar</button><button type="button" class="primary" id="exp-go">Exportar</button></div>
   </div>
 </div>
 <div id="modal-tarefa" class="modal" hidden>
@@ -1984,6 +2005,73 @@
     } finally {
       btn.disabled = false;
     }
+  });
+
+  // ---------- Exportar período (CSV ou JSON) ----------
+  const isoOf = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const addDays = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return isoOf(d); };
+  function setExportRange(kind) {
+    const base = currentDay;
+    let from = base, to = base;
+    if (kind === "semana") { const d = new Date(base + "T12:00:00"); const dow = (d.getDay() + 6) % 7; from = addDays(base, -dow); to = addDays(from, 6); }
+    if (kind === "mes") { from = base.slice(0, 8) + "01"; const d = new Date(from + "T12:00:00"); d.setMonth(d.getMonth() + 1); d.setDate(0); to = isoOf(d); }
+    $("exp-from").value = from;
+    $("exp-to").value = to;
+  }
+  $("export-open").addEventListener("click", () => { setExportRange("dia"); openModal("modal-export"); });
+  document.querySelectorAll("[data-exp-preset]").forEach((b) => b.addEventListener("click", () => setExportRange(b.dataset.expPreset)));
+  $("exp-go").addEventListener("click", () => {
+    const from = $("exp-from").value, to = $("exp-to").value;
+    if (!from || !to || to < from) { setStatus("Escolha um período válido"); return; }
+    const days = [];
+    for (let d = from; d <= to && days.length < 400; d = addDays(d, 1)) days.push(d);
+    if (days.length >= 400) { setStatus("Período muito longo (máximo de 400 dias)"); return; }
+    const withDone = $("exp-done").checked;
+    const rows = [];
+    days.forEach((day) => {
+      eventsOnDay(day).forEach((ev) => {
+        const done = isDoneOnDay(day, ev);
+        if (!withDone && done) return;
+        const label = catLabel(ev) || "";
+        const parts = label.split("›").map((x) => x.trim());
+        rows.push({
+          data: brDate(day),
+          dia_semana: new Date(day + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long" }),
+          inicio: ev.start_time ? ev.start_time.slice(0, 5) : "",
+          fim: ev.end_time ? ev.end_time.slice(0, 5) : "",
+          titulo: ev.title || "",
+          tipo: ev.kind === "reuniao" ? "Reunião" : (ev.is_priority ? "Prioritária" : "Tarefa"),
+          categoria: parts.length > 1 ? parts[0] : label,
+          subcategoria: parts.length > 1 ? parts.slice(1).join(" › ") : "",
+          prioridade: ev.is_priority ? (ev.priority_level || "") : "",
+          concluida: done ? "sim" : "não"
+        });
+      });
+    });
+    if (!rows.length) { setStatus("Nada para exportar neste período"); return; }
+    rows.sort((a, b) => (a.data.split("/").reverse().join("") + a.inicio).localeCompare(b.data.split("/").reverse().join("") + b.inicio));
+    const fmt = $("exp-format").value;
+    let blob, name;
+    const stamp = from + "_a_" + to;
+    if (fmt === "json") {
+      blob = new Blob([JSON.stringify(rows, null, 2)], { type: "application/json" });
+      name = "planner_" + stamp + ".json";
+    } else {
+      const cols = ["data", "dia_semana", "inicio", "fim", "titulo", "tipo", "categoria", "subcategoria", "prioridade", "concluida"];
+      const q = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+      const csv = [cols.join(";")].concat(rows.map((r) => cols.map((c) => q(r[c])).join(";"))).join("\r\n");
+      blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+      name = "planner_" + stamp + ".csv";
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    closeModal("modal-export");
+    setStatus(rows.length + (rows.length === 1 ? " item exportado" : " itens exportados") + " (" + name + ")");
   });
 
   document.querySelectorAll("[data-close]").forEach((b) => {
