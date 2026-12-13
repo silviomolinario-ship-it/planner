@@ -8,7 +8,7 @@
 <title>Planner Diário</title>
 <script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="../assets/tema.css?v=2026-12-07-0952">
+<link rel="stylesheet" href="../assets/tema.css?v=2026-12-13-1505">
 
 <main>
   <section id="auth" hidden>
@@ -165,7 +165,7 @@
         </section>
       </div>
     </div>
-    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-07-0952</span></footer>
+    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-13-1505</span></footer>
   </section>
 
   <section id="cats-screen" hidden>
@@ -257,6 +257,7 @@
     <div class="modal-head"><h2 id="modal-tarefa-title">Tarefa</h2><button type="button" class="modal-close" data-close="modal-tarefa" aria-label="Fechar">×</button></div>
           <form id="event-form" class="event-form">
             <input id="ev-title" type="text" placeholder="Tarefa" aria-label="Título da tarefa" required>
+            <textarea id="ev-notes" rows="3" placeholder="Notas (opcional)" aria-label="Notas da tarefa"></textarea>
             <div class="pair">
               <input id="ev-startdate" type="date" aria-label="Data de início">
               <input id="ev-enddate" type="date" aria-label="Data de fim">
@@ -624,6 +625,7 @@
     label.textContent = (catLabel(ev) ? catLabel(ev) + " · " : "") +(ev.kind === "reuniao" && !/reuni/i.test(catLabel(ev)) ? "Reunião · " : "") +(ev.is_priority ? LEVELS[ev.priority_level].label + " · " : "") + timeRange(ev.start_time, ev.end_time) + "  " + ev.title;
     const cat = catById(ev.category_id);
     wrap.style.borderLeftColor = evColor(ev);
+    if (ev.notes) wrap.title = ev.notes;
     wrap.append(cb, label);
     if (doneEvents[ev.id]) {
       const badge = document.createElement("i");
@@ -1207,6 +1209,7 @@
   function startEdit(ev) {
     editingId = ev.id;
     $("ev-title").value = ev.title;
+    $("ev-notes").value = ev.notes || "";
     $("ev-startdate").value = ev.starts_on;
     $("ev-enddate").value = ev.ends_on || "";
     $("ev-start").value = ev.start_time.slice(0, 5);
@@ -1298,6 +1301,7 @@
     e.preventDefault();
     formError("");
     const title = $("ev-title").value.trim();
+    const notesVal = $("ev-notes").value.trim();
     const start = $("ev-start").value;
     const end = $("ev-end").value;
     const repeat = $("ev-repeat").value;
@@ -1322,6 +1326,7 @@
       const fields = {
         user_id: userData.user.id,
         title: title,
+        notes: notesVal || null,
         start_time: start,
         end_time: end || null,
         repeat_rule: repeat,
@@ -1401,6 +1406,7 @@
 
   function resetAfterSave() {
     $("ev-title").value = "";
+    $("ev-notes").value = "";
     $("ev-start").value = nowHour();
     $("ev-end").value = "";
     $("ev-repeat").value = "none";
