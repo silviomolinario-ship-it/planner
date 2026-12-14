@@ -8,7 +8,7 @@
 <title>Planner Diário</title>
 <script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="../assets/tema.css?v=2026-12-13-1505">
+<link rel="stylesheet" href="../assets/tema.css?v=2026-12-14-1220">
 
 <main>
   <section id="auth" hidden>
@@ -106,6 +106,7 @@
             <button type="button" data-filter="concluidas" aria-pressed="false">Concluídas</button>
             <button id="open-task-modal" class="primary" type="button">Nova tarefa</button>
             <button id="imp-open" type="button">Importar agenda (.json)</button>
+            <button id="bulk-open" type="button">Excluir em lote</button>
             <button id="ai-prio" type="button">Priorizar com IA</button>
             <button id="reorg-open" class="reorg-btn" type="button">Reorganizar horários</button>
             <input id="imp-file" type="file" accept=".json,application/json" hidden>
@@ -165,7 +166,7 @@
         </section>
       </div>
     </div>
-    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-13-1505</span></footer>
+    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-14-1220</span></footer>
   </section>
 
   <section id="cats-screen" hidden>
@@ -250,6 +251,15 @@
       <label class="check"><input id="exp-done" type="checkbox" checked> Incluir concluídas</label>
     </div>
     <div class="modal-actions"><button type="button" class="ghost" data-close="modal-export">Cancelar</button><button type="button" class="primary" id="exp-go">Exportar</button></div>
+  </div>
+</div>
+<div id="modal-bulk" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-bulk-title">
+    <div class="modal-head"><h2 id="modal-bulk-title">Excluir em lote</h2><button type="button" class="modal-close" data-close="modal-bulk" aria-label="Fechar">×</button></div>
+    <input id="bulk-filter" type="text" placeholder="Título começa com…" aria-label="Filtrar tarefas pelo início do título">
+    <p class="hint" id="bulk-info"></p>
+    <div id="bulk-list" class="imp-list"></div>
+    <div class="modal-actions"><button type="button" class="ghost" id="bulk-all">Marcar todas</button><button type="button" class="ghost" data-close="modal-bulk">Cancelar</button><button type="button" class="danger-btn" id="bulk-delete">Excluir selecionadas</button></div>
   </div>
 </div>
 <div id="modal-tarefa" class="modal" hidden>
@@ -2078,6 +2088,62 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     closeModal("modal-export");
     setStatus(rows.length + (rows.length === 1 ? " item exportado" : " itens exportados") + " (" + name + ")");
+  });
+
+  // ---------- Excluir em lote (filtro pelo início do título) ----------
+  function bulkMatches() {
+    const f = $("bulk-filter").value.trim().toLowerCase();
+    return events
+      .filter((ev) => f === "" || String(ev.title || "").toLowerCase().startsWith(f))
+      .sort((a, b) => (a.starts_on || "").localeCompare(b.starts_on || "") || (a.start_time || "").localeCompare(b.start_time || ""));
+  }
+  function renderBulk() {
+    const list = $("bulk-list");
+    list.innerHTML = "";
+    const items = bulkMatches();
+    items.forEach((ev) => {
+      const row = document.createElement("label");
+      row.className = "imp-row";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.dataset.id = String(ev.id);
+      const txt = document.createElement("span");
+      const b = document.createElement("b");
+      b.textContent = ev.title || "(sem título)";
+      const small = document.createElement("small");
+      small.textContent = [brDate(ev.starts_on), (ev.start_time || "").slice(0, 5), ev.kind === "reuniao" ? "reunião" : "tarefa", ev.repeat_rule && ev.repeat_rule !== "none" ? "recorrente" : null].filter(Boolean).join(" · ");
+      txt.append(b, document.createElement("br"), small);
+      row.append(cb, txt);
+      list.append(row);
+    });
+    $("bulk-info").textContent = items.length + (items.length === 1 ? " tarefa encontrada." : " tarefas encontradas.") + " Marque as que quer excluir. Subtarefas das marcadas também são excluídas.";
+    $("bulk-delete").disabled = items.length === 0;
+  }
+  $("bulk-open").addEventListener("click", () => { $("bulk-filter").value = "T0"; renderBulk(); openModal("modal-bulk"); });
+  $("bulk-filter").addEventListener("input", renderBulk);
+  $("bulk-all").addEventListener("click", () => {
+    const boxes = [...document.querySelectorAll("#bulk-list input[type=checkbox]")];
+    const all = boxes.length > 0 && boxes.every((c) => c.checked);
+    boxes.forEach((c) => { c.checked = !all; });
+  });
+  $("bulk-delete").addEventListener("click", async () => {
+    const ids = new Set([...document.querySelectorAll("#bulk-list input[type=checkbox]:checked")].map((c) => c.dataset.id));
+    const list = events.filter((ev) => ids.has(String(ev.id)));
+    if (!list.length) { setStatus("Marque ao menos uma tarefa"); return; }
+    if (!window.confirm("Excluir " + list.length + (list.length === 1 ? " tarefa" : " tarefas") + " em definitivo?")) return;
+    const btn = $("bulk-delete");
+    btn.disabled = true;
+    try {
+      await removeEventRows(list);
+      closeModal("modal-bulk");
+      await loadEvents();
+      setStatus(list.length + (list.length === 1 ? " tarefa excluída." : " tarefas excluídas."));
+    } catch (err) {
+      setStatus("Não foi possível excluir em lote");
+      await loadEvents();
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   document.querySelectorAll("[data-close]").forEach((b) => {
