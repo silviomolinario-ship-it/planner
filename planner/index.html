@@ -8,7 +8,7 @@
 <title>Planner Diário</title>
 <script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="../assets/tema.css?v=2026-12-14-1220">
+<link rel="stylesheet" href="../assets/tema.css?v=2026-12-15-1149">
 
 <main>
   <section id="auth" hidden>
@@ -166,7 +166,7 @@
         </section>
       </div>
     </div>
-    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-14-1220</span></footer>
+    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-15-1149</span></footer>
   </section>
 
   <section id="cats-screen" hidden>
@@ -1733,7 +1733,9 @@
       const t = document.createElement("b");
       t.textContent = r.titulo || "(sem título)";
       const meta = document.createElement("small");
-      meta.textContent = impState.kind === "atividade"
+      meta.textContent = impState.kind === "tarefa"
+        ? [brDate(r.data), r.inicio || ""].filter(Boolean).join(" · ")
+        : impState.kind === "atividade"
         ? ["1ª " + brDate(r.primeira_ocorrencia) + (r.dia_semana ? " · " + r.dia_semana : ""), (r.recorrencia || "") + " até " + brDate(r.fim_acao), (r.hora || "") + (r.duracao_min ? " · " + r.duracao_min + " min" : ""), r.marco, r.responsavel].filter(Boolean).join(" · ")
         : [brDate(r.data), r.dia_semana, (r.inicio || "") + (r.fim ? "–" + r.fim : ""), off ? "cancelada" : r.status, r.local].filter(Boolean).join(" · ");
       txt.append(t, document.createElement("br"), meta);
@@ -1741,8 +1743,11 @@
       list.append(row);
     });
     const n = impState.items.length;
-    const isA = impState.kind === "atividade";
-    $("imp-info").textContent = (info && info.fonte ? info.fonte + ". " : "") + n + (isA ? (n === 1 ? " atividade encontrada." : " atividades encontradas.") : (n === 1 ? " reunião encontrada." : " reuniões encontradas.")) + " Marque as que quer criar (categoria Fiserv, subcategoria " + (isA ? "Gestão" : "Reunião") + ").";
+    const kindNow = impState.kind;
+    const noun = kindNow === "tarefa" ? (n === 1 ? " tarefa encontrada." : " tarefas encontradas.") : (kindNow === "atividade" ? (n === 1 ? " atividade encontrada." : " atividades encontradas.") : (n === 1 ? " reunião encontrada." : " reuniões encontradas."));
+    const dest = kindNow === "tarefa" ? "categoria Estudos" : "categoria Fiserv, subcategoria " + (kindNow === "atividade" ? "Gestão" : "Reunião");
+    $("imp-info").textContent = (info && info.fonte ? info.fonte + ". " : "") + n + noun + " Marque as que quer criar (" + dest + ").";
+    $("imp-decline").hidden = kindNow === "tarefa";
   }
   $("imp-open").addEventListener("click", () => $("imp-file").click());
   $("imp-file").addEventListener("change", async (e) => {
@@ -1751,16 +1756,19 @@
     if (!file) return;
     let data;
     try { data = JSON.parse(await file.text()); } catch (err) { setStatus("Arquivo não é um JSON válido"); return; }
-    const isAtiv = Array.isArray(data && data.atividades);
-    const list = isAtiv ? data.atividades : (Array.isArray(data && data.reunioes) ? data.reunioes : []);
-    const valid = isAtiv
-      ? list.filter((a) => a && typeof a === "object" && a.titulo && a.primeira_ocorrencia && a.fim_acao)
-      : list.filter((r) => r && typeof r === "object" && r.titulo && r.data);
+    const isTar = Array.isArray(data && data.tarefas);
+    const isAtiv = !isTar && Array.isArray(data && data.atividades);
+    const list = isTar ? data.tarefas : (isAtiv ? data.atividades : (Array.isArray(data && data.reunioes) ? data.reunioes : []));
+    const valid = isTar
+      ? list.filter((t) => t && typeof t === "object" && t.titulo && t.data)
+      : (isAtiv
+        ? list.filter((a) => a && typeof a === "object" && a.titulo && a.primeira_ocorrencia && a.fim_acao)
+        : list.filter((r) => r && typeof r === "object" && r.titulo && r.data));
     if (!valid.length) { setStatus("O arquivo não tem itens com título e datas"); return; }
-    impState.kind = isAtiv ? "atividade" : "reuniao";
+    impState.kind = isTar ? "tarefa" : (isAtiv ? "atividade" : "reuniao");
     impState.items = valid;
     renderImport(data);
-    openModal("modal-import", isAtiv ? "Importar atividades" : "Importar reuniões");
+    openModal("modal-import", isTar ? "Importar tarefas" : (isAtiv ? "Importar atividades" : "Importar reuniões"));
   });
   $("imp-all").addEventListener("click", () => {
     const boxes = [...document.querySelectorAll("#imp-list input[type=checkbox]:not(:disabled)")];
@@ -1797,6 +1805,30 @@
     btn.disabled = true;
     try {
       const { data: userData } = await sb.auth.getUser();
+      if (impState.kind === "tarefa") {
+        const catE = await ensureCategory("Estudos");
+        const rowsT = picked.map((r) => ({
+          user_id: userData.user.id,
+          title: r.titulo,
+          start_time: r.inicio || "09:00",
+          end_time: null,
+          repeat_rule: "none",
+          starts_on: r.data,
+          ends_on: r.data,
+          kind: "tarefa",
+          category_id: catE.id,
+          subcategory_id: null,
+          is_priority: false,
+          priority_level: null
+        }));
+        const { error: errT } = await sb.from("planner_events").insert(rowsT);
+        if (errT) throw errT;
+        closeModal("modal-import");
+        changeDay(picked[0].data);
+        await loadEvents();
+        setStatus(rowsT.length + (rowsT.length === 1 ? " tarefa criada" : " tarefas criadas") + " na categoria Estudos.");
+        return;
+      }
       const cat = await ensureCategory("Fiserv");
       if (impState.kind === "atividade") {
         // Atividades recorrentes: uma série por atividade, do primeiro dia até fim_acao
