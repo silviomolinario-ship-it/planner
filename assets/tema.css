@@ -1500,3 +1500,7 @@ html[data-device="iphone"] .kb-board, html[data-device="ipad"] .kb-board, html[d
 .period .per-actions { gap: 10px; align-items: center; }
 .period .per-actions button { min-height: 44px; padding: 0 18px; border-radius: 12px; font-size: 15px; font-weight: 700; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
 .period .per-actions button.primary { border-color: var(--accent); }
+
+/* Importação: andamento e resultado */
+.imp-progress { margin: 10px 0 0; font-weight: 700; color: var(--accent, #2f6fdb); }
+.imp-progress.err { color: #c0392b; }

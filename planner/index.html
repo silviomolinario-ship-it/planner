@@ -8,7 +8,7 @@
 <title>Planner Diário</title>
 <script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="../assets/tema.css?v=2026-12-20-1545">
+<link rel="stylesheet" href="../assets/tema.css?v=2026-12-20-1554">
 
 <main>
   <section id="auth" hidden>
@@ -166,7 +166,7 @@
         </section>
       </div>
     </div>
-    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-20-1545</span></footer>
+    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-20-1554</span></footer>
   </section>
 
   <section id="cats-screen" hidden>
@@ -214,6 +214,7 @@
     <div class="modal-head"><h2 id="modal-import-title">Importar reuniões</h2><button type="button" class="modal-close" data-close="modal-import" aria-label="Fechar">×</button></div>
     <p class="hint" id="imp-info"></p>
     <div id="imp-list" class="imp-list"></div>
+    <p class="imp-progress" id="imp-progress" role="status" hidden></p>
     <div class="modal-actions"><button type="button" class="ghost" id="imp-all">Marcar todas</button><button type="button" class="ghost" data-close="modal-import">Cancelar</button><button type="button" class="ghost" id="imp-decline">Declinar selecionadas</button><button type="button" class="primary" id="imp-create">Criar tarefas</button></div>
   </div>
 </div>
@@ -1810,7 +1811,13 @@
     const picked = [...document.querySelectorAll("#imp-list input[type=checkbox]:checked")].map((c) => impState.items[Number(c.dataset.idx)]);
     if (!picked.length) { setStatus("Marque ao menos uma reunião"); return; }
     const btn = $(btnId);
-    btn.disabled = true;
+    const busyBtns = ["imp-all", "imp-create", "imp-decline"].map((id) => $(id));
+    const prog = $("imp-progress");
+    busyBtns.forEach((b) => { b.disabled = true; });
+    prog.hidden = false;
+    prog.classList.remove("err");
+    prog.textContent = "Processando " + picked.length + (picked.length === 1 ? " item" : " itens") + "… aguarde.";
+    setStatus("Importando " + picked.length + (picked.length === 1 ? " item" : " itens") + "…");
     try {
       const { data: userData } = await sb.auth.getUser();
       if (impState.kind === "tarefa") {
@@ -1888,9 +1895,14 @@
       await loadEvents();
       setStatus(rows.length + (rows.length === 1 ? (prefix ? " reunião declinada registrada" : " reunião importada") : (prefix ? " reuniões declinadas registradas" : " reuniões importadas")) + " em " + brDate(picked[0].data) + ".");
     } catch (err) {
-      setStatus("Não foi possível registrar as reuniões");
+      const msg = impState.kind === "tarefa" ? "Não foi possível criar as tarefas" : "Não foi possível registrar as reuniões";
+      setStatus(msg);
+      prog.classList.add("err");
+      prog.textContent = msg + ". Tente novamente.";
     } finally {
+      busyBtns.forEach((b) => { b.disabled = false; });
       btn.disabled = false;
+      if (!prog.classList.contains("err")) prog.hidden = true;
     }
   }
   $("imp-create").addEventListener("click", () => importPicked("", "imp-create"));
