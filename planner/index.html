@@ -8,7 +8,7 @@
 <title>Planner Diário</title>
 <script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="../assets/tema.css?v=2026-12-20-1442">
+<link rel="stylesheet" href="../assets/tema.css?v=2026-12-20-1443">
 
 <main>
   <section id="auth" hidden>
@@ -134,7 +134,7 @@
         </section>
         <section class="card period" data-panel="semana" hidden>
           <div class="per-head"><button type="button" class="ghost" data-nav="-1" data-kind="semana" aria-label="Anterior">‹</button><h2 id="per-title-semana">Semana</h2><button type="button" class="ghost" data-nav="1" data-kind="semana" aria-label="Próximo">›</button></div>
-          <div class="per-actions"><button id="wk-new" class="primary" type="button">+ Nova tarefa</button><button id="wk-next" class="ghost" type="button" aria-pressed="false">Próximos 7 dias ›</button></div>
+          <div class="per-actions"><button id="wk-new" class="primary" type="button">+ Nova tarefa</button><label class="wk-date-pick">Ir para a data <input id="wk-date" type="date" aria-label="Ir para a semana da data"></label></div>
           <div id="per-kpi-semana" class="kb-kpis"></div>
           <div id="per-body-semana" class="week-grid"></div>
         </section>
@@ -166,7 +166,7 @@
         </section>
       </div>
     </div>
-    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-20-1442</span></footer>
+    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-20-1443</span></footer>
   </section>
 
   <section id="cats-screen" hidden>
@@ -3264,12 +3264,10 @@
   const WD_NAMES = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
   const ymdOf = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const addDaysTo = (day, n) => { const d = new Date(day + "T12:00:00"); d.setDate(d.getDate() + n); return ymdOf(d); };
-  let weekNextMode = false; // true: mostra os 7 dias seguintes ao fim da semana, sem mudar a semana selecionada
   function weekDaysOf(day) {
     const dow = (new Date(day + "T12:00:00").getDay() + 6) % 7;
     const mon = addDaysTo(day, -dow);
-    const start = weekNextMode ? addDaysTo(mon, 7) : mon;
-    return Array.from({ length: 7 }, (_, i) => addDaysTo(start, i));
+    return Array.from({ length: 7 }, (_, i) => addDaysTo(mon, i));
   }
   function monthDaysOf(day) {
     const d = new Date(day + "T12:00:00");
@@ -3569,18 +3567,17 @@
   }
   async function refreshPeriod(kind) {
     if (!periodCursor) periodCursor = currentDay;
+    if (kind === "semana") $("wk-date").value = periodCursor;
     await loadPeriodCache(periodDaysOf(kind));
     renderPeriod(kind);
   }
   ["semana", "mes"].forEach((kind) => {
     const t = document.querySelector('[data-toggle="' + kind + '"]');
-    if (t) t.addEventListener("click", () => { periodCursor = currentDay; weekNextMode = false; refreshPeriod(kind); });
+    if (t) t.addEventListener("click", () => { periodCursor = currentDay; refreshPeriod(kind); });
   });
-  $("wk-next").addEventListener("click", () => {
-    weekNextMode = !weekNextMode;
-    const btn = $("wk-next");
-    btn.setAttribute("aria-pressed", String(weekNextMode));
-    btn.textContent = weekNextMode ? "‹ Semana atual" : "Próximos 7 dias ›";
+  $("wk-date").addEventListener("change", () => {
+    if (!$("wk-date").value) return;
+    periodCursor = $("wk-date").value;
     refreshPeriod("semana");
   });
   document.querySelectorAll("[data-nav]").forEach((b) => {
