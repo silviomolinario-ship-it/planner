@@ -8,7 +8,7 @@
 <title>Planner Diário</title>
 <script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="../assets/tema.css?v=2026-12-20-1450">
+<link rel="stylesheet" href="../assets/tema.css?v=2026-12-20-1453">
 
 <main>
   <section id="auth" hidden>
@@ -133,8 +133,8 @@
           <div id="goal-list" class="goal-list"></div>
         </section>
         <section class="card period" data-panel="semana" hidden>
-          <div class="per-head"><button type="button" class="ghost" data-nav="-1" data-kind="semana" aria-label="Anterior">‹</button><h2 id="per-title-semana">Semana</h2><button type="button" class="ghost" data-nav="1" data-kind="semana" aria-label="Próximo">›</button></div>
-          <div class="per-actions"><button id="wk-today" type="button">Semana atual</button><button id="wk-new" class="primary" type="button">+ Nova tarefa</button></div>
+          <div class="per-head"><button type="button" class="ghost" data-nav="-1" data-kind="semana" aria-label="Semana anterior" title="Semana anterior">«</button><h2 id="per-title-semana">Semana</h2><button type="button" class="ghost" data-nav="1" data-kind="semana" aria-label="Próxima semana" title="Próxima semana">»</button></div>
+          <div class="per-actions"><button id="wk-prev-day" type="button" aria-label="Dia anterior" title="Voltar um dia">‹ Dia</button><button id="wk-next-day" type="button" aria-label="Próximo dia" title="Avançar um dia">Dia ›</button><button id="wk-today" type="button">Semana atual</button><button id="wk-new" class="primary" type="button">+ Nova tarefa</button></div>
           <div id="per-kpi-semana" class="kb-kpis"></div>
           <div id="per-body-semana" class="week-grid"></div>
         </section>
@@ -166,7 +166,7 @@
         </section>
       </div>
     </div>
-    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-20-1450</span></footer>
+    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-20-1453</span></footer>
   </section>
 
   <section id="cats-screen" hidden>
@@ -3577,6 +3577,12 @@
     const t = document.querySelector('[data-toggle="' + kind + '"]');
     if (t) t.addEventListener("click", () => { periodCursor = kind === "semana" ? mondayOf(currentDay) : currentDay; refreshPeriod(kind); });
   });
+  ["wk-prev-day", "wk-next-day"].forEach((id) => {
+    $(id).addEventListener("click", () => {
+      periodCursor = addDaysTo(periodCursor, id === "wk-next-day" ? 1 : -1);
+      refreshPeriod("semana");
+    });
+  });
   $("wk-today").addEventListener("click", () => {
     periodCursor = mondayOf(currentDay);
     refreshPeriod("semana");
@@ -3586,7 +3592,7 @@
       const kind = b.dataset.kind;
       const step = Number(b.dataset.nav);
       if (kind === "semana") {
-        periodCursor = addDaysTo(periodCursor, step);
+        periodCursor = addDaysTo(periodCursor, step * 7);
       } else {
         const d = new Date(periodCursor + "T12:00:00");
         d.setDate(1);
