@@ -8,7 +8,7 @@
 <title>Planner Diário</title>
 <script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="../assets/tema.css?v=2026-12-20-1445">
+<link rel="stylesheet" href="../assets/tema.css?v=2026-12-20-1450">
 
 <main>
   <section id="auth" hidden>
@@ -134,7 +134,7 @@
         </section>
         <section class="card period" data-panel="semana" hidden>
           <div class="per-head"><button type="button" class="ghost" data-nav="-1" data-kind="semana" aria-label="Anterior">‹</button><h2 id="per-title-semana">Semana</h2><button type="button" class="ghost" data-nav="1" data-kind="semana" aria-label="Próximo">›</button></div>
-          <div class="per-actions"><button id="wk-new" class="primary" type="button">+ Nova tarefa</button><button id="wk-minus" class="ghost" type="button" aria-label="Remover um dia da semana" title="Remover o último dia">− dia</button><button id="wk-plus" class="ghost" type="button" aria-label="Mostrar mais um dia" title="Mostrar mais um dia nesta semana">+ dia</button><label class="wk-date-pick">Ir para a data <input id="wk-date" type="date" aria-label="Ir para a semana da data"></label></div>
+          <div class="per-actions"><button id="wk-today" type="button">Semana atual</button><button id="wk-new" class="primary" type="button">+ Nova tarefa</button></div>
           <div id="per-kpi-semana" class="kb-kpis"></div>
           <div id="per-body-semana" class="week-grid"></div>
         </section>
@@ -166,7 +166,7 @@
         </section>
       </div>
     </div>
-    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-20-1445</span></footer>
+    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-20-1450</span></footer>
   </section>
 
   <section id="cats-screen" hidden>
@@ -3264,14 +3264,13 @@
   const WD_NAMES = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
   const ymdOf = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const addDaysTo = (day, n) => { const d = new Date(day + "T12:00:00"); d.setDate(d.getDate() + n); return ymdOf(d); };
-  let weekExtra = 0; // dias extras exibidos depois do domingo, sem sair da semana atual
-  function setWeekCols() {
-    document.documentElement.style.setProperty("--wk-n", String(7 + weekExtra));
+  // Janela de 7 dias que começa em periodCursor: avançar/voltar anda um dia por vez
+  function mondayOf(day) {
+    const dow = (new Date(day + "T12:00:00").getDay() + 6) % 7;
+    return addDaysTo(day, -dow);
   }
   function weekDaysOf(day) {
-    const dow = (new Date(day + "T12:00:00").getDay() + 6) % 7;
-    const mon = addDaysTo(day, -dow);
-    return Array.from({ length: 7 + weekExtra }, (_, i) => addDaysTo(mon, i));
+    return Array.from({ length: 7 }, (_, i) => addDaysTo(day, i));
   }
   function monthDaysOf(day) {
     const d = new Date(day + "T12:00:00");
@@ -3481,7 +3480,7 @@
         const head = document.createElement("button");
         head.type = "button";
         head.className = "wk-head";
-        head.textContent = WD_NAMES[i] + " " + Number(day.slice(8, 10));
+        head.textContent = WD_NAMES[(new Date(day + "T12:00:00").getDay() + 6) % 7] + " " + Number(day.slice(8, 10));
         head.addEventListener("click", () => goToDay(day));
         col.append(head);
         const list = eventsOnDay(day);
@@ -3570,28 +3569,16 @@
     }
   }
   async function refreshPeriod(kind) {
-    if (!periodCursor) periodCursor = currentDay;
-    if (kind === "semana") $("wk-date").value = periodCursor;
+    if (!periodCursor) periodCursor = mondayOf(currentDay);
     await loadPeriodCache(periodDaysOf(kind));
     renderPeriod(kind);
   }
   ["semana", "mes"].forEach((kind) => {
     const t = document.querySelector('[data-toggle="' + kind + '"]');
-    if (t) t.addEventListener("click", () => { periodCursor = currentDay; weekExtra = 0; setWeekCols(); refreshPeriod(kind); });
+    if (t) t.addEventListener("click", () => { periodCursor = kind === "semana" ? mondayOf(currentDay) : currentDay; refreshPeriod(kind); });
   });
-  $("wk-plus").addEventListener("click", () => {
-    if (weekExtra >= 7) return;
-    weekExtra++; setWeekCols(); refreshPeriod("semana");
-  });
-  $("wk-minus").addEventListener("click", () => {
-    if (weekExtra <= 0) return;
-    weekExtra--; setWeekCols(); refreshPeriod("semana");
-  });
-  $("wk-date").addEventListener("change", () => {
-    if (!$("wk-date").value) return;
-    periodCursor = $("wk-date").value;
-    weekExtra = 0;
-    setWeekCols();
+  $("wk-today").addEventListener("click", () => {
+    periodCursor = mondayOf(currentDay);
     refreshPeriod("semana");
   });
   document.querySelectorAll("[data-nav]").forEach((b) => {
@@ -3599,7 +3586,7 @@
       const kind = b.dataset.kind;
       const step = Number(b.dataset.nav);
       if (kind === "semana") {
-        periodCursor = addDaysTo(periodCursor, step * 7);
+        periodCursor = addDaysTo(periodCursor, step);
       } else {
         const d = new Date(periodCursor + "T12:00:00");
         d.setDate(1);
