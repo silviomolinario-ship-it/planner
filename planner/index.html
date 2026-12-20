@@ -8,7 +8,7 @@
 <title>Planner Diário</title>
 <script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="../assets/tema.css?v=2026-12-20-1453">
+<link rel="stylesheet" href="../assets/tema.css?v=2026-12-20-1544">
 
 <main>
   <section id="auth" hidden>
@@ -166,7 +166,7 @@
         </section>
       </div>
     </div>
-    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-20-1453</span></footer>
+    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-20-1544</span></footer>
   </section>
 
   <section id="cats-screen" hidden>
@@ -259,6 +259,10 @@
     <div class="form-grid">
       <label>Categoria<select id="bulk-cat" aria-label="Filtrar por categoria"></select></label>
       <label>Título começa com<input id="bulk-filter" type="text" placeholder="Ex.: T0" aria-label="Filtrar tarefas pelo início do título"></label>
+    </div>
+    <div class="form-grid">
+      <label>De<input id="bulk-from" type="date" aria-label="Período: data inicial"></label>
+      <label>Até<input id="bulk-to" type="date" aria-label="Período: data final"></label>
     </div>
     <p class="hint" id="bulk-info"></p>
     <div id="bulk-list" class="imp-list"></div>
@@ -2157,8 +2161,10 @@
   function bulkMatches() {
     const f = $("bulk-filter").value.trim().toLowerCase();
     const cat = $("bulk-cat").value;
+    const from = $("bulk-from").value, to = $("bulk-to").value;
     return events
       .filter((ev) => cat === "" || (cat === "none" ? !ev.category_id : String(ev.category_id) === cat))
+      .filter((ev) => (!from || (ev.starts_on || "") >= from) && (!to || (ev.starts_on || "") <= to))
       .filter((ev) => f === "" || String(ev.title || "").toLowerCase().startsWith(f))
       .sort((a, b) => (a.starts_on || "").localeCompare(b.starts_on || "") || (a.start_time || "").localeCompare(b.start_time || ""));
   }
@@ -2185,7 +2191,8 @@
     $("bulk-all").textContent = items.length && [...list.querySelectorAll("input:checked")].length === items.length ? "Desmarcar todas" : "Marcar todas";
     $("bulk-delete").disabled = items.length === 0;
   }
-  $("bulk-open").addEventListener("click", () => { $("bulk-filter").value = ""; fillBulkCats(); renderBulk(); openModal("modal-bulk"); });
+  $("bulk-open").addEventListener("click", () => { $("bulk-filter").value = ""; $("bulk-from").value = ""; $("bulk-to").value = ""; fillBulkCats(); renderBulk(); openModal("modal-bulk"); });
+  ["bulk-from", "bulk-to"].forEach((id) => $(id).addEventListener("change", renderBulk));
   $("bulk-filter").addEventListener("input", renderBulk);
   $("bulk-cat").addEventListener("change", renderBulk);
   $("bulk-list").addEventListener("change", () => { $("bulk-all").textContent = [...document.querySelectorAll("#bulk-list input[type=checkbox]")].every((c) => c.checked) ? "Desmarcar todas" : "Marcar todas"; });
