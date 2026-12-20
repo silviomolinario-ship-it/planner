@@ -8,7 +8,7 @@
 <title>Planner Diário</title>
 <script>if (window.self !== window.top) document.documentElement.classList.add("embedded");</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="../assets/tema.css?v=2026-12-20-1544">
+<link rel="stylesheet" href="../assets/tema.css?v=2026-12-20-1545">
 
 <main>
   <section id="auth" hidden>
@@ -166,7 +166,7 @@
         </section>
       </div>
     </div>
-    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-20-1544</span></footer>
+    <footer class="app-foot"><span class="status" title="versão desta página">v.2026-12-20-1545</span></footer>
   </section>
 
   <section id="cats-screen" hidden>
@@ -264,6 +264,7 @@
       <label>De<input id="bulk-from" type="date" aria-label="Período: data inicial"></label>
       <label>Até<input id="bulk-to" type="date" aria-label="Período: data final"></label>
     </div>
+    <label class="prio-toggle"><input id="bulk-pending" type="checkbox"> Somente tarefas pendentes (não concluídas no dia de início)</label>
     <p class="hint" id="bulk-info"></p>
     <div id="bulk-list" class="imp-list"></div>
     <div class="modal-actions"><button type="button" class="ghost" id="bulk-all">Marcar todas</button><button type="button" class="ghost" data-close="modal-bulk">Cancelar</button><button type="button" class="danger-btn" id="bulk-delete">Excluir selecionadas</button></div>
@@ -2158,6 +2159,25 @@
     }
     sel.value = [...sel.options].some((o) => o.value === prev) ? prev : "";
   }
+  // Status de conclusão por dia (planner_days), carregado ao abrir a tela
+  let bulkDays = {};
+  async function loadBulkDone() {
+    bulkDays = {};
+    try {
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await sb.from("planner_days").select("day,data").order("day", { ascending: true }).range(from, from + 999);
+        if (error) throw error;
+        (data || []).forEach((r) => { bulkDays[r.day] = r.data || {}; });
+        if (!data || data.length < 1000) break;
+      }
+    } catch (e) {
+      setStatus("Não foi possível carregar o status das tarefas");
+    }
+  }
+  function bulkDoneOn(ev) {
+    const d = bulkDays[ev.starts_on];
+    return !!(d && d.doneEvents && d.doneEvents[ev.id]);
+  }
   function bulkMatches() {
     const f = $("bulk-filter").value.trim().toLowerCase();
     const cat = $("bulk-cat").value;
@@ -2165,6 +2185,7 @@
     return events
       .filter((ev) => cat === "" || (cat === "none" ? !ev.category_id : String(ev.category_id) === cat))
       .filter((ev) => (!from || (ev.starts_on || "") >= from) && (!to || (ev.starts_on || "") <= to))
+      .filter((ev) => !$("bulk-pending").checked || !bulkDoneOn(ev))
       .filter((ev) => f === "" || String(ev.title || "").toLowerCase().startsWith(f))
       .sort((a, b) => (a.starts_on || "").localeCompare(b.starts_on || "") || (a.start_time || "").localeCompare(b.start_time || ""));
   }
@@ -2191,8 +2212,8 @@
     $("bulk-all").textContent = items.length && [...list.querySelectorAll("input:checked")].length === items.length ? "Desmarcar todas" : "Marcar todas";
     $("bulk-delete").disabled = items.length === 0;
   }
-  $("bulk-open").addEventListener("click", () => { $("bulk-filter").value = ""; $("bulk-from").value = ""; $("bulk-to").value = ""; fillBulkCats(); renderBulk(); openModal("modal-bulk"); });
-  ["bulk-from", "bulk-to"].forEach((id) => $(id).addEventListener("change", renderBulk));
+  $("bulk-open").addEventListener("click", async () => { $("bulk-filter").value = ""; $("bulk-from").value = ""; $("bulk-to").value = ""; $("bulk-pending").checked = false; fillBulkCats(); await loadBulkDone(); renderBulk(); openModal("modal-bulk"); });
+  ["bulk-from", "bulk-to", "bulk-pending"].forEach((id) => $(id).addEventListener("change", renderBulk));
   $("bulk-filter").addEventListener("input", renderBulk);
   $("bulk-cat").addEventListener("change", renderBulk);
   $("bulk-list").addEventListener("change", () => { $("bulk-all").textContent = [...document.querySelectorAll("#bulk-list input[type=checkbox]")].every((c) => c.checked) ? "Desmarcar todas" : "Marcar todas"; });
